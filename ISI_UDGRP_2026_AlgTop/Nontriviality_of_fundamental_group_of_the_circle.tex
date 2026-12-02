@@ -1,0 +1,210 @@
+\documentclass[aspectratio = 169, handout]{beamer}
+%theme
+\usetheme[colortheme = paper, block=fill, progressbar=foot,background=dark]{moloch}
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{caption}[numbered]
+%packages
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage{tikz,quiver}
+\usetikzlibrary{arrows.meta, calc}
+%Numbering
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+%starts here
+\title{A proof of non-triviality of the first fundamental group of the circle}
+\author{Arkaraj Mukherjee}
+\institute{B.Math year II, Indian Statistical Institute (Bangalore)\\ \url{bmat2511@isibang.ac.in}}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}
+    \frametitle{Contents}
+    \tableofcontents
+\end{frame}
+
+% ==========================================
+% SECTION 1: Overview
+% ==========================================
+\section[Overview]{Overview}
+\begin{frame}
+    This presentation is devoted to the proof of non-trviality of the first fundamental group of the 1-sphere i.e. the circle, also denoted by $S^1$.\pause The standard proofs usually aim higher than required for things like brouwer's fixed point theorem, 
+    \pause 
+    proving $\pi_1(S^1,1)\cong\mathbb{Z}$ is unnecessary as the prior only requires our group to be nontrivial. 
+    \pause
+    We know that $\pi_1$ is functorial on the category of pointed topological spaces and thus we have that for $f:X\to Y$ and $g:Y\to Z$ the following triangle commutes:
+    \pause
+    % https://q.uiver.app/#q=WzAsMyxbMiwwLCJcXHBpXzEoWCx4KSJdLFswLDIsIlxccGlfMShZLGYoeCkpIl0sWzQsMiwiXFxwaV8xKFosZyhmKHgpKSkiXSxbMCwxLCJcXHBpXzEoZikiLDJdLFsxLDIsIlxccGlfMShnKSIsMl0sWzAsMiwiXFxwaV8xKGdcXGNpcmMgZikiXV0=
+\begin{tikzcd}[ampersand replacement=\&]
+	\&\& {\pi_1(X,x)} \&\& \\
+	\\
+	{\pi_1(Y,f(x))} \&\&\&\& {\pi_1(Z,g(f(x)))}
+	\arrow["{\pi_1(f)}"', from=1-3, to=3-1]
+	\arrow["{\pi_1(g\circ f)}", from=1-3, to=3-5]
+	\arrow["{\pi_1(g)}"', from=3-1, to=3-5]
+\end{tikzcd}
+\pause
+Here, $\pi_1(f):[\gamma]\mapsto [f\circ\gamma]$ on $\text{Hom}_{\textbf{Grp}}(\pi_1(X,x),\pi_1(Y,f(x))$ 
+\pause This allows us to prove brouwers FP which relies solely on the fact that we can not find a left inverse to the inclusion of $S^1$ in $D^2$ \pause (if we could then identity on $\pi_1(S^1)$, a non-trivial group would factor through $\pi_1(D^2)$ which gets us our contradiction.)
+\end{frame}
+
+\section{The proof}
+
+\begin{frame}
+    We will prove that the simple loop $\gamma:x\mapsto\exp(2\pi i x)$ is not nullhomotopic i.e. it is not the identity in $\pi_1(S^1,1)$ which is the constant map to $1.$ 
+    \pause 
+    We will achieve this via a contradiction so assume for now that these are indeed homotopic via $H:I\times I\to S^1$ where,
+    \[
+        H(x,0)=\gamma(x),H(x,1)=1,H(0,t)=H(1,t)=1\quad\forall x,t\in I
+    \]
+    \pause
+    Recall that continuous maps on compact spaces are also uniformly continuous and thus we can find some $N\in\mathbb{N}$ for which 
+    \[
+        |x-x'|\leq 1/N\implies |H(x,t)-H(x',t)| < 1\quad\forall t\in I
+    \]
+    \pause
+    Here, the constant $1$ is not special at all, anything below a certain bar works.
+    \pause
+    Now, consider $N+1$ (not all distinct!) beads placed at equal distances (as per the domain) on this deforming curve by: 
+    \[
+        z_k(t):=H(k/N,t)\text{ for }k=0,1,2\ldots,N\text{ and }\forall t\in I
+    \]
+    \pause
+    And by construction we find that $|z_k-z_{k+1}|\leq 1$ for $k=0,1,\ldots, N$ (index taken modulo $N$.)
+\end{frame}
+
+\begin{frame}
+    But this is not possible! 
+    \pause
+    Heuristically speaking, when these beads start getting closer to $1$, the two farthest beads in CW and CCW direction start moving farther and farther apart and they can not always be this close. 
+    \pause
+
+{
+\centering
+    \begin{tikzpicture}[
+        scale=1.0,
+        bead/.style={circle, fill=red!80!black, draw=white, line width=0.6pt, inner sep=1.7pt},
+        fixedbead/.style={circle, fill=blue!80!black, draw=white, line width=0.6pt, inner sep=2.0pt},
+        chord/.style={thick, blue!75!black},
+        circleoutline/.style={thick, black!35},
+        motion/.style={-{Stealth[length=2.2mm, width=1.6mm]}, thick, orange!85!black}
+    ]
+        \def\R{1.65}
+
+        % =========================================================
+        % LEFT CIRCLE: s = 0 (Initial uniform chain, N = 8)
+        % =========================================================
+        \begin{scope}[shift={(0,0)}]
+            % Axes and unit circle
+            \draw[black!15, thin] (-\R-0.25, 0) -- (\R+0.25, 0);
+            \draw[black!15, thin] (0, -\R-0.25) -- (0, \R+0.25);
+            \draw[circleoutline] (0,0) circle (\R);
+
+            % Origin
+            \fill[black!70] (0,0) circle (1.2pt) node[below left=1pt] {\scriptsize $0$};
+
+            % Angle sector for step k = 0
+            \draw[dashed, black!45, thin] (0,0) -- (0:\R);
+            \draw[dashed, black!45, thin] (0,0) -- (45:\R);
+            \draw[teal!70!black, thick, -{Stealth[length=1.6mm]}] (0:0.52) arc[start angle=0, end angle=45, radius=0.52];
+            \node[teal!70!black] at (22.5:0.86) {\scriptsize $\frac{2\pi}{N}$};
+
+            % Bead coordinates
+            \foreach \k/\ang in {0/0, 1/45, 2/90, 3/135, 4/180, 5/225, 6/270, 7/315} {
+                \coordinate (z\k) at (\ang:\R);
+            }
+
+            % Polygonal chords
+            \draw[chord] (z0) -- (z1) -- (z2) -- (z3) -- (z4) -- (z5) -- (z6) -- (z7) -- cycle;
+
+            % Orientation arrow along chord z1 -> z2
+            \draw[-{Stealth[length=2mm]}, blue!75!black] ($(z1)!0.45!(z2)$) -- ($(z1)!0.58!(z2)$);
+
+            % Beads and labels
+            \node[fixedbead] at (z0) {};
+            \node[right=2pt] at (z0) {\scriptsize $z_0 = z_N = 1$};
+
+            \foreach \k/\pos in {1/above right, 2/above, 3/above left, 4/left, 5/below left, 6/below, 7/below right} {
+                \node[bead] at (z\k) {};
+                \node[\pos=1pt] at (z\k) {\scriptsize $z_{\k}$};
+            }
+
+            % Caption below left circle
+            \node[align=center, font=\footnotesize] at (0, -\R-0.78) {
+                $t = 0$: uniform spacing\\
+            };
+        \end{scope}
+
+        % =========================================================
+        % MIDDLE: Homotopy arrow
+        % =========================================================
+        \draw[-{Stealth[length=2.6mm, width=1.8mm]}, thick, black!80] (2.65, 0) -- (3.85, 0)
+            node[midway, above=2pt, font=\footnotesize] {$s \in (0,1)$}
+            node[midway, below=2pt, font=\scriptsize] {$H(\cdot, s)$};
+
+        % =========================================================
+        % RIGHT CIRCLE: s in (0,1) (Beads sliding toward 1)
+        % =========================================================
+        \begin{scope}[shift={(6.4,0)}]
+            % Axes and unit circle
+            \draw[black!15, thin] (-\R-0.25, 0) -- (\R+0.25, 0);
+            \draw[black!15, thin] (0, -\R-0.25) -- (0, \R+0.25);
+            \draw[circleoutline] (0,0) circle (\R);
+
+            % Origin
+            \fill[black!70] (0,0) circle (1.2pt) node[below left=1pt] {\scriptsize $0$};
+
+            % Deformed bead positions (all consecutive steps < 60 deg)
+            \foreach \k/\ang in {0/0, 1/18, 2/42, 3/95, 4/150, 5/205, 6/260, 7/315} {
+                \coordinate (w\k) at (\ang:\R);
+            }
+
+            % Polygonal chords
+            \draw[chord] (w0) -- (w1) -- (w2) -- (w3) -- (w4) -- (w5) -- (w6) -- (w7) -- cycle;
+
+            % External motion arrows showing drift toward 1
+            \draw[motion] (142:\R+0.30) arc[start angle=142, end angle=52, radius=\R+0.30];
+            \draw[motion] (218:\R+0.30) arc[start angle=218, end angle=308, radius=\R+0.30];
+
+            % Beads and labels
+            \node[fixedbead] at (w0) {};
+            \node[right=2pt] at (w0) {\scriptsize $z_0 = z_N$};
+
+            \foreach \k/\pos in {1/above right, 2/above right, 3/above, 4/above left, 5/below left, 6/below, 7/below right} {
+                \node[bead] at (w\k) {};
+                \node[\pos=1pt] at (w\k) {\scriptsize $z_{\k}(s)$};
+            }
+
+            % Caption below right circle
+            \node[align=center, font=\footnotesize] at (0, -\R-0.78) {
+                $t \in (0,1)$: sliding toward $1$
+            };
+        \end{scope}
+\end{tikzpicture}
+}
+    \pause
+    \\
+    Here we also define $q_k(t):=z_{k+1}(t)/z_k(t)$ for $k=0,1,\ldots,N-1$, we find that $|q_k-1|\leq 1$. \pause Also defining $\arg:e^{i\theta}\mapsto\theta$ on $[-\pi/3,\pi/3]$ (this is continuous here!) 
+    \[
+        a_0(t)=0\quad a_{k+1}(t):=a_k(t)+\arg(q_k(t))
+    \]
+\end{frame}
+
+\begin{frame}
+    Thus, $a_k$ are the cumulative angles covered as we go across the beads, which move around on the circle as we deform $\gamma.$ 
+    \pause 
+    We also see that $\exp(ia_k)=z_k$, implying $\exp(ia_N(t))=H(1,t)=1$ so we must have $a_N(1)\in 2\pi\mathbb{Z}$. 
+    \pause
+    But because $\arg$ only acts on $z\in S^1$ such that $|z-1|\leq 1$ we see that this is indeed continuous here and so is $a_N$! 
+    \pause
+    But $a_N$ has a discrete codomain implying that it must be constant - which is a contradiction as $a_N(0)=2\pi$ whereas $a_N(1)=0$ so we have a contradiction and we are done.  
+    \pause 
+    Moreover we can adapt this proof to show that $n\mapsto\gamma^n$ is an embedding from $\mathbb{Z}$ into $\pi_1(S^1,1).\qed$
+\end{frame}
+\end{document}

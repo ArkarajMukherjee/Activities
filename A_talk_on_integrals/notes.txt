@@ -1,0 +1,6 @@
+1. Why we Integrate
+1.1 What is an integral?
+>> It was first realised to be the area under the curve due to some function, the area here can be signed. 
+This is not a mathematically rigorous definition. 
+
+Def 2.1 >> Why is it superflous?

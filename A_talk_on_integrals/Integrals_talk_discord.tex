@@ -1,0 +1,780 @@
+\documentclass[aspectratio=169,
+handout
+]{beamer}
+\usetheme[colortheme = paper, block=fill, progressbar=foot, background = dark]{moloch}
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{caption}[numbered]
+\usepackage[utf8]{inputenc}
+\usepackage{mypreamble}
+\usepackage{graphicx,physics,amssymb,amsmath,amsthm,mathdots}
+\usepackage[style=numeric, sorting=none]{biblatex}
+\usepackage{tikz}
+\usetikzlibrary{matrix}
+\addbibresource{references.bib}
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+\title{Integrals: The Why, The How and The Ugly}
+\subtitle{A brief survey of integration beyond Riemann and their relevance}
+\author{Arkaraj Mukherjee}
+\institute{Informal Talk\\ \url{arkaraj2000@gmail.com}}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}
+    \frametitle{Contents}
+    \tableofcontents
+\end{frame}
+
+\section[Why do we integrate?]{The Why}
+\begin{frame}
+    \textit{What is an integral?}
+    \pause \\ 
+    \textit{One answer: }Given a function $f:[a,b]\to\bR$, the integral of $f$, is the area under* the curve of $f.$ \\
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\textwidth]{Area_under_the_curve.png}
+    \end{figure}
+    \pause 
+    \textit{How do we define the integral?} \\
+    \textit{An attempt: }We do not know the area of complicated shapes as the one above, what we do know is that of \textit{rectangles} so maybe we can try to approximate it with rectangles.  
+\end{frame}
+
+\begin{frame}
+    We could thus write
+    \[
+        \int_a^bf(x)dx\approx\sum_{k=0}^N f(a+Lk)L\text{ where } L= \frac{b-a}{N}
+    \]
+    for large $N$. \\
+    \pause 
+    We might as well take a limit and write
+    \[
+        \int_a^bf(x)dx=\lim_{N\to\infty}\sum_{k=0}^Nf\qty(a+ k\cdot\frac{b-a}{N})\cdot \frac{b-a}{N}
+    \]
+    \pause 
+    This begs many questions like, when does this limit even converge? 
+    \pause 
+    Is this the only way to get the area under the curve? 
+    \pause 
+    What is $dx$ and why do we write that? 
+\end{frame}
+
+\begin{frame}
+    Before we answer these questions in the later sections, we should answer the main question of this section which asks for our motivation behind integrating. \\
+    Finding the area under curves is only one of the many applications of integration theory. \\
+    \pause
+    The concept of an integral is irreplacable to many fields of mathematics including but not limited to: 
+    \pause 
+    Probability Theory and thus Statistics,
+    \pause
+    Differential equations,
+    \pause
+    Financial mathematics where we deal with Brownian motion and Ito integrals,
+    \pause
+    Combinatorics where Fourier Analytic techniques are very prevalent right now,
+    \pause
+    Number Theory to name a few. 
+    \\
+    It reaches far beyond just being the "area under the curve" but statements regarding them can be \textit{interpreted similarly} most of the time.
+\end{frame}
+
+\section[How we integrate: Riemann's integral]{The How: Riemann's Integral}
+\begin{frame}
+    \begin{definition}[Riemann's Integral]
+        A \textit{partition} $P$ of an interval $[a,b]$ is a collection of intervals $[x_i,x_{i+1}]$ for $i=1,\ldots,n-1$ such that $a=x_1<\ldots<x_n=b$ and a \textit{tagged partition} is a partition along with points $t_i\in[x_i,x_{i+1}]$ called \textit{tags}. 
+        The \textit{mesh} of a partition $P$, denoted by $\|P\|$ is the maximum length of one of its intervals. 
+    
+        Suppose $f:[a,b]\to\bR$ is a bounded function (this is supreflous), for which there exists some $A\in\bR$ such that for all $\epsilon>0$ we can find $\delta>0$ such that for all tagged partitions $P$ we have 
+        \[
+            \|P\|<\delta\implies \bigg|A-\underbrace{\sum_{k=1}^{n-1}f(t_k)(x_{k+1}-x_k)}_{S(f,P)}\bigg|<\ep
+        \]
+        and we say that $A$ is the Riemann integral of $f$, which is denoted as $\int_a^bf(x)dx$ and we say that $f$ is \textit{Riemann Integrable}. 
+    \end{definition}
+\end{frame}
+\begin{frame}
+    It is also customary to write (the notation makes sense with the theory of \textit{nets} which are a form of generlized sequences and refinements of partitions which are central to the theory of Riemann integration but we don't go into that as we skip most proofs) 
+    \[
+        \lim_{\|P\|\to 0}S(f,P)=\int_a^bf(x)\db
+    \]
+     \pause
+     It should be noted that the fact that the Riemann integral is \textit{unique} is non-trivial and requires proof, it is quite easy for the Riemann integral but can get more complicated for other integrals.  
+\end{frame}
+
+\begin{frame}
+    \begin{Theorem}[Properties of the Riemann integral]
+        \pause
+        If $f,g$ are Riemann integrable over $[a,b]$ and $\alpha,\beta$ real numbers then, 
+        \pause
+        \begin{enumerate}[label=\arabic*.]
+            \item This is \textit{linear}: 
+                \[
+                    \int_a^b\alpha f(x)+\beta g(x)\db=\alpha\int_a^bf(x)\db+\beta\int_a^bg(x)\db
+                \]
+            \pause
+            \item If $[c,d] \subseteq [a,b]$ then $f$ is also Riemann integrable over $[c,d]$ and for $p\in[a,b]$, 
+                \[
+                    \int_a^bf(x)\db=\int_a^pf(x)\db+\int_p^bf(x)\db
+                \]
+            \pause
+            \item If $\phi$ is continuous on an interval containing the range of $f$ then $\phi\circ f$ is also Riemann integrable.  
+            \pause
+            \item If $f_n\to h$ uniformly on this interval with $f_n$ Riemann integrable, then so is $h$ and, $\int h\db=\lim_{n\to\infty}\int f_n\db$. 
+        \end{enumerate}
+    \end{Theorem}     
+\end{frame}
+
+\begin{frame}
+    It is worth noting that not all functions are Riemann integrable. 
+    \pause
+    An example is the Dirichlet function on $[0,1]$: 
+    \[
+        \texttt{Dir}(x):= \begin{cases}
+            1 \text{ if }x\in\bQ\\
+            0 \text{ otherwise}
+        \end{cases}
+    \]
+    \pause
+    It is a good exericse to prove this claim. 
+    \pause 
+    We also note that the assumption of uniform convergence is a hefty one but it is not posssible to make-do with pointwise convergence as the limiting function may not be Riemann integrable. 
+    \pause  
+    This can however be remedied to some extent if the pointwise limiting function was Riemann integrable but proving that without \textit{Lebesgue theory} is extremely non trivial, interested readers can check \cite{Manetti2010Hartogs}. 
+    \pause
+    Another question is, \textit{exactly which functions} are Riemann integrable? 
+    \pause 
+    We can not answer this in Riemann's theory and instead require measure theory to do so which we discuss later. 
+    \pause 
+    Let us see \textit{how far} Riemann's theory takes us.
+\end{frame}
+
+\begin{frame}
+    It is easily proven that all continuous functions are Riemann integrable, with this we also see that for most functions we encounter, the idea of approximating area with rectangles actually works. 
+    \pause
+    Monotonic functions are also Riemann integrable, this might seem obvious but there can be monotonic functions that are discontinuous on a dense set in our interval. 
+    \pause 
+    Functions which are continuous piecewise, those with countably many discontinuities are also integrable. 
+    \pause 
+    Sadly this is as far as we can go without facing too much trouble, using only Riemann's theory. 
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[Fundamental Theorem of Calculus]
+        If $f:[a,b]\to\bR$ is a differentiable function such that $f'$ is Riemann integrable then $f(b)-f(a)=\int_a^bf'(x)\db$. 
+        If $f:[a,b]\to\bR$ is Riemann integrable then the function $F(x):=\int_a^xf(x)\db$ is differentiable at $x_0$ if $f$ is continuous at $x_0$ and $F'(x_0)=f(x_0).$
+    \end{theorem}
+    \pause
+    The assumption that $f'$ be Riemann integrable is pretty significant. 
+    \pause
+    We can find differentiable functions whose derivative is bounded and not Riemann integrable, an example is Volterra's function \cite{Volterra_function}.
+    \pause
+    The above function however is lipschitz continuous and hence absolutely continuous which implies differentiablity a.e. and, in this case, FTC does hold under Lebesgue integration. 
+    \pause
+    Infact, if a function has bounded derivative on an interval, then the FTC always holds under Lebesgue integration but derivatives which fail to be Riemann integrable on the grounds of being unbounded, also fail to be Lebesgue integrable on the same grounds, such examples are easily furnished.
+    \pause
+    However, the Henstock integral offers massive improvements! We discuss this later.   
+\end{frame}
+
+\begin{frame}
+    \begin{definition}[Improper Riemann Integration]
+        If $f:[a,b]\to\bR$ is Riemann integrable on $[c,b]$ for all $c\in(a,b]$ then we define 
+        \[
+           \int_a^bf(x)\db=\lim_{c\searrow a}\int_c^bf(x)\db
+        \]
+        when the limit exists. 
+        This is called the improper Riemann integral of $f$ over $[a,b]$. 
+    \end{definition}
+        \pause
+        We can similarly define improper integrals over $[0,\infty)$ or $\bR.$ 
+        \pause
+        For example, $f(x)=x^{-1/2}$ has an improper Riemann integral over $[0,1].$ 
+        \pause
+        Riemann integration does not \textit{natively} support integration of unbounded function, nor integration \textit{on} unbounded intervals, Lebesgue theory however improves on this majorly. 
+\end{frame}
+
+\section{Lebesgue Integration}
+
+\begin{frame}
+    \begin{definition}[Sigma algebra]
+        For nonempty sets $X$, $\mM \subseteq\mP (X)$ is called a \textit{algebra} if
+        \begin{enumerate}[label=\Roman*.]
+            \item $A\in\mM\implies A^c\in\mM$
+            \item $A,B\in\mM\implies A\cap B,A\cup B\in\mM$
+        \end{enumerate}
+        $\mM$ is a \textit{sigma algebra} if, on top of the above, for $\{A_n\}_{n\in\bN} \subseteq\mM$ we have $\cup_1^\infty A_n\in\mM.$        
+    \end{definition}
+    We do not care much about sigma algebras for the most part but they are a part of our definitions nonetheless. 
+    \begin{definition}
+        For any $\mE \subseteq\mP(X)$ we define the \textit{sigma algebra generated by } $\mE$ to be
+        \[
+            \mM(\mE):=\bigcap_{\substack{\mH \subseteq\mP(X)\text{ is a sigma algebra}\\ \mH \supseteq\mE}}\mH
+        \]
+        This is well defined as $\mP(X)$ is itself a sigma algebra. 
+    \end{definition} 
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[Borel Sigma Algebra]
+        If $(X,\tau)$ is a topological space then we define $\mB(X):=\mM(\tau)$ to be the \textit{Borel Sigma Algebra} of $X$, the elements of which are usually referred to as the \textit{Borel sets.}
+    \end{theorem} 
+    \pause
+    It can be easily proved that $\mB(\bR)=\mM\qty( \qty{(a,\infty):a\in\bR})$
+    \begin{definition}[Measurable functions] 
+        For sigma algebras $\mM,\mN$ on $X,Y$ respectively, functions $f:X\to Y$ are called $(\mM,\mN)$-measurable when $\forall E\in\mN,f^{-1}(E)\in\mM.$ 
+    \end{definition}
+    \pause
+    There are many similarities between this and the topological definition of continuity. 
+    \pause
+    We can show that if $\mM(\mE)=\mN$ then $f$ is $(\mM,\mN)$-measurable iff $f^{-1}(E)\in\mM$ for all $E\in\mE,$ this is very useful for proving measurablity coupled with the fact above. 
+    \pause
+    It is also trivially true that the composition of measurable functions is measurable. 
+    \pause 
+    Some examples are: 
+    \pause
+    (I don't wanna write these out.) 
+\end{frame}
+
+\begin{frame}
+    The class of measurable functions is clearly much larger than those which are continuous, we reap the benifits below. 
+    \pause
+    Instead of $\bR$ we work with $ \overline{\bR}$, the extended reals, to save ink. 
+    \pause
+    We can metrize this with $d(x,y):=|\arctan(x)-\arctan(y)|$ and it can be checked that $\mM( \overline{\bR})=\{E \subseteq \overline{\bR}:E\cap\bR\in\mB(\bR)\}.$ 
+    With this in place,
+    \pause
+    \begin{theorem}
+        If $\{f_n\}$ is a sequence of $\mM$-measurable functions then so are
+        \[
+            \sup_{n\in\bN}f_n,\quad\inf_{n\in\bN}f_n,\quad\liminf_{n\to\infty}f_n,\quad\limsup_{n\to\infty}f_n
+        \]
+        thus, if $f_n$ converges to $f$ pointwise then $f$ is also measurable.
+    \end{theorem}
+    \pause
+    The proof follows from the above facts by noticing that 
+    \[
+        (\sup_nf_n)^{-1}((a,\infty])=\bigcup_1^\infty f_n^{-1}((a,\infty])
+    \]
+    \pause
+    If we were not working in the extended reals then we have to assume pointwise boundedness of the sequences, which is not taxing at all.  
+\end{frame}
+
+\begin{frame}
+    It is a bit technical to prove that real measurable functions form an algebra, i.e. if $f,g$ are measurable then so is $f+g,fg,c\cdot f$ where $c\in\bR$ so we assume it without proof. 
+    \pause
+    A detailed account of Lebesgue theory can be found in \cite{folland}. 
+    \pause
+    For a real function $f$ we define $f^+:=\max(f,0),f^{-}:=\max(-f,0)$ to be the positive and negative parts and we have $f=f^+-f^-$. 
+    For measurable $f$ clearly both of these are also measurable. 
+    \pause
+    \begin{definition}[simple functions]
+        For $E\in\mM$ we define $\chi_E$ to be the characteristic function of $E$, this is cleeeaaarly measurable. 
+        If $E_1,\ldots,E_n\in\mM$ are disjoint and $a_1,\ldots,a_n$ are nonzero reals (strictly finite!) then  functions of form $\sum_1^na_j\cdot\chi_{E_j}$ are called \textit{simple functions.} 
+        It is easily checked simple functions are exactly those finite measurable functions which have finite range, in which case
+        \[
+            f=\sum_{z\in f(X)}z\cdot\chi_{f^{-1}(\{z\})}
+        \]
+    \end{definition}
+\end{frame}
+\begin{frame}
+    We now prove a very important approximation property for measurable functions.
+    \pause
+    \begin{theorem}
+        If $f:X\to[0,\infty]$ is measurable then there exists a sequence of simple functions $\{\phi_n\}$ such that $0\leq\phi_1\leq\phi_2\leq\ldots\leq f$ and $\phi_n\to f$ pointwise on $X,$ and uniformly on sets where $f$ is bounded. 
+        If $f$ took real values instead then the same holds with $|\phi_1|\leq\ldots|f|$ instead. 
+    \end{theorem}
+    \pause
+    \begin{proof}
+        We claim that, in the nonnegative case,
+        \pause
+        \[
+            \phi_n:=2^n\cdot\chi_{f^{-1}((2^n,\infty))}+\sum_{k=0}^{4^n-1} \frac{k}{2^n}\cdot\chi_{f^{-1}((k2^{-n},(k+1)2^{-n}])}
+        \]
+        \pause
+        works.
+        \pause
+        Proving that is left as an exercise (it is very simple.) 
+        \pause
+        The real case follows by applying this to $f^+,f^-.$
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    In the above, instead of approximating $f$ with step functions (which are simple functions too) by partitioning the domain, we partitioned the \textit{range} and approximated it as follow\textbf{ed}, using the (usually)large class of sets bestowed upon us, which is the sigma algebra $\mM$. 
+    \pause
+    We are on the brink of defining the Lebesgue integral but a piece is still missing. 
+    \pause 
+    We would want the integral to be additive to say the least and just like we could define the integral of functions by approximating them with piecewise linear functions, in the Darboux sense, we want to do the same here. 
+    \pause
+    So we have to define $\int\chi_E$ for measurable $E.$ 
+    \pause
+    For the case of the Riemann Integral we had 
+    \[
+        \int\chi_{[a,b]}(x)\db=b-a
+    \]
+    \pause
+    and in Riemann Stjeltes Integration (instead of $x_{i+1}-x_i$ we use $\alpha(x_{i+1})-\alpha(x_i)$ for monotonic $\alpha$) and in that case
+    \[
+        \int\chi_{[a,b]}(x)\db\alpha(x)=\alpha(b)-\alpha(a)
+    \]
+    \pause
+    so in a sense we want to assign some value to our sets $E\in\mM.$ 
+\end{frame}
+
+\begin{frame}
+    By comparison with the previous theories of integration, we demand that this value be additive i.e. for disjoint $E_1,\ldots,E_n\in\mM$ we want 
+    \[
+        \operatorname{Value}\qty(\bigcup_{k=1}^nE_k)=\sum_{k=1}^n\operatorname{Value}(E_k),\quad\operatorname{Value}(\emptyset)=0
+    \]
+    \pause
+    \begin{definition}[Premeasure]
+        For algebras $\mA \subseteq\mP(X)$, a set function $\mu_0:\mA\to[0,\infty]$ is called a \textit{premeasure} if 
+        \pause
+        \begin{enumerate}[label=\arabic*.]
+            \item If $ \qty{E_n} \subseteq\mA$ are disjoint such that $A=\cup_1^\infty E_n\in\mA$ then, $\mu_0(A)=\sum_1^\infty\mu_0(E_n)$
+            \pause
+            \item $\mu_0(\emptyset)=0$
+        \end{enumerate}
+        
+    \end{definition}
+     \pause
+        We require sigma additivity here instead of finite additivity, this gives us a big technical advantage. 
+        \pause
+        Why do we define this on an algebra and not all of $\mP(X)$? 
+        \pause
+        The conditions in the definition are not mutually consistent on $\mP(\bR^3)$ even if we relax sigma additivity to finite additivity when we exclude the trivial premeasure ($\mu_0=0$)
+\end{frame}
+\begin{frame}
+    An example of an algebra (and the one most important to us in this lecture) is the collection of all disjoint unions of left open - right closed intervals in $\bR$ (the specificity makes proofs easier.) 
+    On that, we propose the following: 
+    \[
+        m_0\qty(\bigcup_{k=1}^n{(}a_k,b_k{]}):=\sum_{k=1}^nb_k-a_k
+    \]
+    \pause
+    but we still have to prove that this is well defined and actually sigma additive, this is easier said than done and we omit the proofs (check \cite{folland}.)
+    \pause
+    But how do we extend this to $\mB(\bR)?$ 
+\end{frame}
+
+\begin{frame}
+    \begin{definition}[Measure]
+        A measure is a sigma additive set function defined on sigma algebras, $\mu:\mM\to[0,\infty]$ which send emptysets to $0.$ 
+    \end{definition}
+    \pause
+    An example is $\mu(A):=\sum_{n\in A}a_n$ on $\bN$ with the sigma algebra $\mP(\bN)$, where $a_n\in[0,\infty].$ 
+    \pause
+    Another example is the \textit{Lebesgue measure} which is the main workhorse in this section, which we construct shortly. 
+    \pause
+    Does there exist a measure $\mu$ on $\mB(\bR)$ such that $\mu((a,b])=b-a$?
+    \pause
+    Before answering this we state some properties of the measure.
+    \pause
+    \begin{theorem}[Continuity and monotonicity of measures]
+        Measures are continuous in the sense that if $A_1 \subseteq A_2 \subseteq\ldots$ is an increasing sequence of sets in $\mM$ then, $\mu(\cup_m A_m)=\lim_k\mu(A_k),$ if we had a decreasing sequence of sets such that $\mu(A_1)<\infty$ then $\mu(\cap_m A_m)=\lim_k\mu(A_k)$ too and for $A \subseteq B$ we have $\mu(A)\leq\mu(B).$ 
+    \end{theorem}
+\end{frame}
+
+\begin{frame}
+    \begin{definition}[Induced Outer measure]
+        If $\mu_0$ is a premeasure on an algebra $\mA$ on $X$, $\mu_*:\mP(X)\to[0,\infty]$ defined by 
+        \[
+            \mu_*(E):=\inf \qty{\sum_{k=1}^\infty\mu_0(E_k):\forall n,E_n\in\mM,E \subseteq\bigcup_{k=1}^\infty E_k}
+        \]
+        is the \textit{Induced Outer Measure}. 
+        This is monotonic and sigma subadditive too. 
+    \end{definition}
+    \pause
+    If you have tried to grok the definition of the Lebesgue measure in the past then this should seem familiar to you already. 
+    \pause
+    \begin{definition}[Caratheory's Criterion]
+        For an outer measure $\mu_*$ on $X,$ a set $E \subseteq X$ is called $\mu$-measurable if for all $A\in X$ we have $\mu_*(A)=\mu_*(A\cap E)+\mu_*(A\cap E^c).$ 
+    \end{definition}
+    \pause
+    We can interpret this in terms of \textit{inner and outer} measure too.  
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}
+        If $\mu_0$ is a premeasure on the algebra $\mA$ on $X$ then the induced outer measure $\mu_*$ has its measurable sets being a sigma algebra $\mM_*$ and $\mu_*|_{\mM_*}$ is a \textit{complete*} measure.
+        We also have $\mA \subseteq\mM_*$ and $\mu_*|_{\mA}=\mu_0$ so it extends $\mu_0.$ 
+    \end{theorem}
+    \pause
+    If $\mM(\mA)=\mM$ then by the definition of the generated sigma algebra we have $\mM \subseteq\mM_*.$ 
+    \pause
+    Thus, if $\mA$ was the algebra of those intervals from earlier then $\mu_*$ is a measure when restricted to $\mB(\bR)$ whose value on intervals is their length. 
+    \pause
+    Infact it is defined on a larger sigma algebra which we call the \textit{Lebesgue measurable sets} $\mL$, on which this is the \textit{Lebesgue measure}, usually denoted by $m$. 
+\end{frame}
+
+\begin{frame}
+    Now we define the integral of $\chi_E$ on $X$, equipped with the measure $\mu$ to be $\mu(E)$ and extend this to simple functions as one would expect. 
+    \pause
+    It can be proved that this is a linear functional on the vectorspace of simple functions and $\int\phi\geq 0$ if $\phi\geq 0.$ 
+    \pause
+    We are now ready to define the integral
+    \begin{definition}[Lebesgue Integral]
+        If $f:X\to[0,\infty]$ is a measurable function then 
+        \[
+            \int_X f(x)\db\mu(x):=\sup \qty{\int_X\phi(x)\db\mu(x):\phi\text{ is simple, }0\leq\phi\leq f}
+        \]
+        \pause
+        This is often also defined as $\int_X\mu(\{f>t\})\db t$ where the later is a Riemann integral (remember that monotonic functions are Riemann integrable) and the two definitions are equivalent. For $E\in\mM$ we interpret $\int_E f$ as $\int_X\chi_E f$
+    \end{definition}
+    \pause
+    It is quite hard to find the supremum of such a complicated set. 
+    \pause
+    But we have hope!
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[Monotone Convergence Theorem]
+        If $\{f_n\}$ is a sequence of measurable functions into $[0,\infty]$ such that $f_1\leq f_2\leq\ldots$ then,
+        \[
+            \lim_{n\to\infty}\int f_n=\int\lim_{n\to\infty}f_n
+        \]
+    \end{theorem}
+    \pause
+    Thus, it suffices to compute $\lim\int\phi_n$ where $\phi_n$ form a sequence of simple functions increasing to $f.$
+    \pause
+    With this theorem in place we can prove the following
+    \pause
+    \begin{theorem}
+        The integral is additive on the space of measurable functions from $X$ to $[0,\infty]$ and if $c\geq 0$ is a real number then $\int cf=c\int f$ and the map $A\mapsto\int\chi_Af$ is a measure on $\mM$.
+    \end{theorem}
+\end{frame}
+
+
+\begin{frame}
+    If $f$ is measurable then we define $\int f=\int f^+-\int f^-$, taking care to avoid $\infty-\infty$ and when both of these integrals are finite then so is $\int|f|=\int f^++\int f^-$, the set of these fucntions is denoted as $L^1$ and its elements are called integrable functions. 
+    \pause
+    Notice that there is no cancellation that can take place, we treat the positive and negative parts seperately and hence we fail to integrate some highly oscillatory functions. 
+    \pause
+    With this definition in place, it can be proven that the integral is \textit{linear} on $L^1.$ 
+\end{frame}
+
+\begin{frame}
+    \begin{definition}
+        A statement $P$ is said to hold \textit{almost everywhere} (abbreviated as a.e.) on $X$, equipped with a sigma algebra $\mM$ and measure $\mu$ if $\exists N\in\mM$ such that $\mu(N)=0$ and $N \supseteq \qty{x\in X:\neg P(x)}$
+    \end{definition}
+    \pause
+    Measure theory allows us to ignore issues if they are contained inside a small enough set. 
+    \begin{theorem}
+        If $f$ is measurable then $\int f=0$ if $f=0$ a.e. and this is an iff statement when $f\geq 0$
+    \end{theorem}
+    \pause
+    Motivated by this we see that we can \textit{identify} $f$ and $g$ if $f=g$ a.e. and clearly $\int f=\int g$ here as for any $N$ with $\mu(N)=0$ we have 
+    \[
+        \int_Xf=\int_{X\setminus N}f
+    \]
+    \pause
+    so $f$ need not even be defined on every point, infact we integrate functions only defined a.e a lot! 
+    \pause
+    This is crucial for us to state theorems like that of Fubini and Tonelli concerning switching of integrals, defining a norm on $L^p$ spaces etc.  
+\end{frame}
+
+\begin{frame}
+    Lets see a quick applicaion of the MCT
+    \pause
+    \begin{theorem}
+        If $f_n$ are nonnegative measurable functions then $\int \sum f_n=\sum\int f_n$
+    \end{theorem}
+    \pause
+    We could not do something similar with Riemann's integral and it keeps on getting better. 
+    \pause
+    \begin{theorem}[Dominated Convergence Theorem]
+        If $f_n\in L^1$ and $f_n\to f$ pointwise a.e. such that $|f_n|\leq g$ for all $n$ for some $g\in L^1$ then, $f\in L^1$ too and
+        \[
+            \lim\int f_n=\int f
+        \]
+    \end{theorem}
+    \pause
+    With this we can prove that if $\sum\int|f_n|<\infty$ then $\int\sum f_n=\sum\int f_n$ which is awesome!
+\end{frame}
+
+\begin{frame}
+    A function $f:\bR\to\bR$ is called Lebesgue measurable if it is $(\mL,\mB(\bR))$-measurable. 
+    If $E\in\mM$ then we can say that $f$ is measurable on $E$ if $f|_E$ is measurable on $\mM_E:= \qty{F\cap E:F\in\mM}.$
+    \pause
+    \begin{theorem}[Lebesgue's criterion for Riemann integrablity]
+        If $f:[a,b]\to\bR$ is Riemann integrable then $f$ is Lebesgue measurable on $[a,b]$ 
+        \[
+            \underbrace{\int_a^bf(x)\db}_{\text{Riemann Integral}}=\underbrace{\int_{[a,b]}f(t)\db m(t)}_{\text{Lebesgue Integral}}
+        \]
+        and $f$ is Riemann integrable iff the set of its discontinuities has Lebesgue measure $0.$
+    \end{theorem}
+    This is usually proved by considering the following functions: 
+    \[
+        H_f(x):=\lim_{\delta\nearrow 0}\sup_{y\in\bR:|y-x|<\delta}f(y),\quad h_f(x):=-H_{-f}(x)
+    \]
+\end{frame}
+
+\begin{frame}
+    This proves that Lebesgue theory is \textit{stronger} than that of Riemann's as well as being sufficient for integrating almost all the functions we come across in most fields. 
+    \pause
+    How much can we improve on FTC?
+    \pause
+    \begin{definition}[Absolute Continuity]
+        A function $f:[a,b]\to\bR$ is absolutely continuous if for all $\epsilon>0$ we can find $\delta>0$ such that if $\{(a_i,b_i)\}_{i=1}^n$ is a disjoint collection of open intervals with $\sum_1^nb_i-a_i<\delta$ then
+        \[
+            \sum_{j=1}^n|f(b_i)-f(a_i)|<\ep
+        \]
+        
+    \end{definition}
+    \pause
+    this is stronger than uniform continuity. 
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[The Fundamental Theorem of Calculus for Lebesgue Integrals]
+        If $F:[a,b]\to\bR$ is absolutely continuous then $F$ is differentiable everywhere and $F'$ is Lebesgue integrable, moreover 
+        \[
+            F(b)-F(a)=\int_{[a,b]}F'(t)\db m(t)
+        \]
+        If $f:[a,b]\to\bR$ is Lebesgue integrable then $F(x):=\int_a^xf(t)\db m(t)$ is absolutely continuous and $F'=f$ a.e.
+    \end{theorem}
+    \pause
+    We can make it better, but the proof is increasingly hard.
+    \begin{theorem}
+        If $F:[a,b]\to\bR$ is continuous, $F$ is differentiabe outside a countable set and $F'\in L^1$ then $F$ is absolutely continuous so we have 
+        \[
+            F(b)-F(a)=\int_{[a,b]}F'(t)\db m(t)
+        \]
+    \end{theorem}
+\end{frame}
+
+\begin{frame}
+    We see that functions need not even be differentiable everywhere for us to be able to recover them from their derivatives in Lebesgue's theory. 
+    \pause
+    But there are functions which are differentiable a.e. with derivative $0$ even which can not be recovered as such, like the cantor function. 
+    \pause
+    There also exist everywhere differentiable functions whose derivative is not integrable, for example $F(x)=x^2\sin(x^{-2})$, here $x=0$ is problematic but one can try to consider the limit 
+    \[
+        \lim_{\ep\nearrow 0}\int_{[a,b]\setminus[-\epsilon,\epsilon]}F'(t)dt
+    \]
+    \pause
+    However we can construct everywhere differntiable functions that aren't Lebesgue integrable on any intervals at all and thus we seek a new theory!
+\end{frame}
+
+\section{Henstock-Kurzweil Integration}
+
+\begin{frame}
+    \begin{definition}
+        A gauge $\delta:[a,b]\to\bR_{>0}$ is positive function. 
+        A tagged partition consisting of $\{a=x_1<\ldots<x_n=b\}$ and $\{t_i\}_{i=1}^{n-1}$ as previously seen, is $\delta$-fine if $[x_i,x_{i+1}] \subseteq[t_i-\delta(t_i),t_i+\delta(t_i)]$ for all $i=1,\ldots,n-1$. 
+        A function $f$ is said to have HK integral $A$ if for all $\epsilon>0$ there exists a gauge $\delta$ such that for all $\delta$-fine tagged partitions $P$ we have $|S(P,f)-A|<\epsilon$ and we call $f$ HK integrable and write 
+        \[
+            (H)\int_a^bf=A
+        \]
+        
+    \end{definition}
+    \pause
+    We can control how small intervals will be around points where the functions is highly oscillatory and thus we can integrate an \textit{unexpectedly} large class of functions. 
+\end{frame}
+
+\begin{frame}
+Before proceeding, you should ask if $\delta$-fine paritions always exist.
+\pause
+\begin{lemma}[Cousin's lemma]
+    If $\delta$ is a gauge then we can find a $\delta$-fine parition of $[a,b].$
+\end{lemma}
+\pause
+\begin{proof}
+    If $[a,b]$ has no $\delta$-fine partitions then atleast one of $[a,(a+b)/2]$ and $[(a+b)/2,b]$ can not have it either, we can continue like this to get a sequence of $I_n$ of length $2^{-n}$ none of which have $\delta$-fine partitions. 
+    The intersection theorem implies that $\cap I_n=\{c\}$ for some $c$ and we can find $n$ large enough with 
+    \[
+        I_n \subseteq (c-\delta(c),c+\delta(c))
+    \]
+    so such a partition does exist which is a contradiction. 
+\end{proof}
+\end{frame}
+
+\begin{frame}
+    It is left as an exercise to prove that HK integrable functions have an unique HK integral. 
+    \pause
+    The space of HK integrable functions form a vectorspace just like the Riemann or Lebesgue integrable ones.
+    \pause
+    If $f$ is HK integrable on $[a,b]$ then it is HK integrable on $[c,d]$ for all $[c,d] \subseteq[a,b]$ too and we have 
+    \[
+        (H)\int_a^cf+(H)\int_c^bf=(H)\int_a^bf
+    \]
+    too, just as in Riemann's theory. 
+    \pause
+    Do you think the Dirichlet function i.e. $\chi_{\bQ}$ on $[0,1]$ is HK integrable?
+    \pause
+    It is! For $\ep>0$ we can use the gauge
+    \[
+        \delta(x):=\begin{cases}
+            \ep 2^{-n}\text{ if }x=q_n\\ 1\text{ otherwise}
+        \end{cases}        
+    \]
+    where $\{q_n\}$ is an ennumeration of the rationals, and prove that 
+    \[
+        (H)\int_0^1\chi_{\bQ}=0.
+    \]
+    \pause
+    This was not Riemann integrable!  
+    \pause
+    Infact, all Riemann integrable functions are HK integrable. 
+\end{frame}
+
+\begin{frame}
+    Usually we prove that $m(\bQ)=0$ by noticing $\cup_nB(q_n,\ep 2^{-n}) \supseteq\bQ.$ 
+    \pause
+    There are similarities between the gauge we took and the open sets above.
+    \pause
+    If $f:[a,b]\to\bR$ is any function such that $f=0$ a.e. could $f$ be HK integrable? 
+    \pause
+    The answer is yes! 
+    \pause
+    By \textit{outer regularity} of the Lebesgue measure we can find, for fixed $\ep>0$, open $U_n$ such that $U_n \supseteq f^{-1}((n,n+1])$ and $m(U_n)<\ep 2^{-n}$ for $n=0,1,\ldots$and we define 
+    \[
+        \delta_\ep(x):= \begin{cases}
+            \inf\{|x-y|:y\in U_n^c\}\text{ if } x\in A_n\text{ for some }n=0,1,\ldots\\
+            1\text{ otherwise}
+        \end{cases}
+    \]
+    \pause
+    Proving that this is indeed a gauge is left as an exercise. 
+    \pause
+    Using this we can show $|S(f,P)|<C\ep$ for some $C>0$ where $P$ is $\delta_\ep$ and prove that $(H)\int_a^bf=0.$
+    \pause
+    Now, if $f,g$ are HK integrable and $f=g$ a.e. then they have the same HK integral. 
+    \pause
+    We now extend the definition of the HK integral to functions taking values in $[-\infty,\infty]$ and call such a function HK integrable if it is $a.e.$ equal to some real valued HK integrable function and let its integral be the same as the a.e. equal counterpart. 
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[MCT for HK integrals]
+        If $\{f_n\}$ is an increasing sequence of HK integrable functions in $[a,b]$ that are finite a.e. such that $f_n\to f$ pointwise a.e. and the sequence $\{(H)\int_a^bf_n\}$ bounded above, then $f$ is HK integrable and
+        \[
+            (H)\int_a^bf=\lim_{n\to\infty}(H)\int_a^bf_n
+        \]        
+    \end{theorem}
+    \pause
+    The proof of this is rather strenous and we point interested participants to \cite{cohn2013appendixH} which has a sketch. 
+    \pause
+    We will now state a lemma that looks somewhat out of place. 
+    \begin{definition}[Monotone Classes]
+        $\mC \subseteq\mP(X)$ is called a \textit{Monotone Class} if it is closed under countable, increasing and decreasing, unions and intersections respectively. 
+        The intersection of monotone classes is a monotone class clearly and we define $\mC (S)$ to be the monotone class generated by $S$ just like we did for generated sigma algebras. 
+    \end{definition}
+\end{frame}
+
+\begin{frame}
+    \begin{lemma}
+        If $\mA$ is an algebra on $X$ then $\mC(\mA)=\mM(\mA).$
+    \end{lemma}
+    \pause
+    A proof can be found in \cite{folland}.
+    \pause
+    It can be easily proven that the characteristic functions of sets in $\mA_{[a,b]}$ are HK integrable and have HK integral equal to their Lebesgue measure, where $\mA$ is the previously discussed algebra concerning intervals. 
+    \pause
+    The MCT for HK integrals and Lebesgue integrals also shows that the sets whose characteristic functionse are HK integrable and have HK integral equal to their Lebesgue measure, call it $HK_{[a,b]}$, forms a monotone class so we must have 
+    \[
+        HK_{[a,b]} \supseteq\mC(A_{[a,b]})=\mM(\mA_{[a,b]})=\mB([a,b])
+    \]
+    \pause
+    so all characteristic functions of borel sets are HK integrable and have HK integral equal to their Lebesgue measure. 
+    \pause
+    As the characteristic function of a Lebesgue measurable set is a.e. equal to that of a borel measurable set (this follows from the Lebesgue measurable sets being the completion of the borel sets), they too are HK integrable and have HK integral equal to their measure.         
+\end{frame}
+
+\begin{frame}  
+    An application of the MCT(s) proves that all nonnegative Lebesgue measurable functions are thus HK integrable and by linearity we thus have
+    \pause
+    \begin{theorem}
+        All Lebesgue integrable functions $f$ on $[a,b]$ are HK integrable and
+        \[
+            \int_{[a,b]}f(t)\db m(t)=(H)\int_a^bf
+        \]
+    \end{theorem}
+    \pause
+    This shows us that the HK integral is \textit{better} than the Lebesgue integral in the sense that it extends the Lebesgue integral itself! 
+    \pause
+    We now look at how it improves on the \textit{improper} integrals and FTC
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[FTC for HK integrals]
+        If $f:[a,b]\to\bR$ is differentiable everywhere then $f'$ is HK integrable and 
+        \[
+            f(b)-f(a)=(H)\int_a^bf'
+        \]
+    \end{theorem}
+    \pause
+    This can be proved by considering, for all $\ep>0$, a gauge $\delta_\ep$ defined such that at $x\in[a,b]$, 
+    \[
+        |y-x|<\delta_\ep(x)\implies|f(y)-f(x)-f'(x)(y-x)|<\ep|y-x|
+    \]
+    \pause
+    this exists by the definition of the derivative. 
+    \pause
+    For this gauge, if $P$ is a $\delta_\ep$-fine partition, then, in usual notation, with many applications of the triangle inequality
+    \pause
+    \[
+        |f(x_{k+1})-f(x_k)-f'(t_k)(x_{k+1}-x_k)|\leq\ep(x_{k+1}-x_k)
+    \]
+\end{frame}
+
+\begin{frame}
+    Thus, 
+    \[\begin{aligned}
+        |f(b)-f(a)-S(f',P)| &\leq\sum_{k=1}^{n-1}|f(x_{k+1})-f(x_k)-f'(t_k)(x_{k+1}-x_k)|\\
+                            &\leq\sum_{k=1}^{n-1}\ep(x_{k+1}-x_k)\\
+                            &\leq\ep(b-a)
+    \end{aligned}\]
+    \pause
+    which can be made arbitrarily small, proving the claim. 
+    \pause
+    This can be made stronger to only require differentiablity on all but countably points given continuity. 
+\end{frame}
+
+\begin{frame}
+    For Lebesgue integrable $f$ we have that $F(x):=\int_{[a,x]}f(t)\db m(t)$ is continuous and by the \textit{Lebesgue differentiation theorem}(which is much more general), has $F'=f$ a.e., we can say the same for HK integrals too (this is non trivial)! 
+    \pause
+    These offer a great improvement in the domain of improper integrals:
+    \begin{theorem}
+        If $f:[a,b]\to\bR$ is HK integrable on all $[a,c]$ with $c<b$ and the limit 
+        \[
+            \lim_{c\nearrow b}(H)\int_a^cf
+        \]
+        exists, then $f$ is HK integrable on $[a,b]$ too and 
+        \[
+            (H)\int_a^bf=\lim_{c\nearrow b}(H)\int_a^cf
+        \]
+        so the improper HK integral is not more general than the usual one, they are the same! 
+    \end{theorem}
+\end{frame}
+
+\begin{frame}
+    If $F$ is continuous and $f=F'$ a.e. then $f$ can be shown to be Lebesgue measurable, being a.e. pointwise limit of continuous functions (this uses completeness of the Lebesgue measure)
+    \[
+        f(x)=\lim_{n\to\infty}n\cdot(F(x+1/n)-F(x))\quad\text{ for a.e. }x
+    \]
+    \pause
+    (bonus: the same technique can be used to show that for monotonic $f,f(b)-f(a)\geq\int_{[a,b]}f'(t)\db m(t)$)
+    \pause
+    so all HK integrable functions are \textit{Lebesgue measurable.} 
+    \pause
+    Thus, a nonnegative function is Lebesgue integrable iff it is HK integrable. 
+    \pause
+    This fails if the nonnegativity condition is omitted, consider a functions with an improper Riemann integral that is not Lebesgue measurable. 
+\end{frame}
+
+\section[References]{References}
+\begin{frame}
+    %\frametitle{References}
+    \printbibliography
+\end{frame}
+
+\begin{frame}
+    \centering
+    \vfill
+    {\Huge Questions?}
+    \vfill
+\end{frame}
+
+\end{document}

@@ -13,7 +13,8 @@
 \theoremstyle{definition}
 \newtheorem{remark}{Remark}
 %starts here
-\title{A proof of non-triviality of the first fundamental group of the circle}
+\title{A proof of non-triviality of the fundamental group of $\mathbb{S}^1$}
+\subtitle{Inspired by Eilenberg}
 \author{Arkaraj Mukherjee}
 \institute{B.Math year II, Indian Statistical Institute (Bangalore)\\ \url{bmat2511@isibang.ac.in}}
 \date{\today}
@@ -41,14 +42,14 @@
     We know that $\pi_1$ is functorial on the category of pointed topological spaces and thus we have that for $f:X\to Y$ and $g:Y\to Z$ the following triangle commutes:
     \pause
     % https://q.uiver.app/#q=WzAsMyxbMiwwLCJcXHBpXzEoWCx4KSJdLFswLDIsIlxccGlfMShZLGYoeCkpIl0sWzQsMiwiXFxwaV8xKFosZyhmKHgpKSkiXSxbMCwxLCJcXHBpXzEoZikiLDJdLFsxLDIsIlxccGlfMShnKSIsMl0sWzAsMiwiXFxwaV8xKGdcXGNpcmMgZikiXV0=
-\begin{tikzcd}[ampersand replacement=\&]
+\[\begin{tikzcd}[ampersand replacement=\&]
 	\&\& {\pi_1(X,x)} \&\& \\
 	\\
 	{\pi_1(Y,f(x))} \&\&\&\& {\pi_1(Z,g(f(x)))}
 	\arrow["{\pi_1(f)}"', from=1-3, to=3-1]
 	\arrow["{\pi_1(g\circ f)}", from=1-3, to=3-5]
 	\arrow["{\pi_1(g)}"', from=3-1, to=3-5]
-\end{tikzcd}
+\end{tikzcd}\]
 \pause
 Here, $\pi_1(f):[\gamma]\mapsto [f\circ\gamma]$ on $\text{Hom}_{\textbf{Grp}}(\pi_1(X,x),\pi_1(Y,f(x))$ 
 \pause This allows us to prove brouwers FP which relies solely on the fact that we can not find a left inverse to the inclusion of $S^1$ in $D^2$ \pause (if we could then identity on $\pi_1(S^1)$, a non-trivial group would factor through $\pi_1(D^2)$ which gets us our contradiction.)
@@ -85,8 +86,7 @@ Here, $\pi_1(f):[\gamma]\mapsto [f\circ\gamma]$ on $\text{Hom}_{\textbf{Grp}}(\p
     Heuristically speaking, when these beads start getting closer to $1$, the two farthest beads in CW and CCW direction start moving farther and farther apart and they can not always be this close. 
     \pause
 
-{
-\centering
+\[
     \begin{tikzpicture}[
         scale=1.0,
         bead/.style={circle, fill=red!80!black, draw=white, line width=0.6pt, inner sep=1.7pt},
@@ -186,11 +186,10 @@ Here, $\pi_1(f):[\gamma]\mapsto [f\circ\gamma]$ on $\text{Hom}_{\textbf{Grp}}(\p
                 $t \in (0,1)$: sliding toward $1$
             };
         \end{scope}
-\end{tikzpicture}
-}
+    \end{tikzpicture}
+\]
     \pause
-    \\
-    Here we also define $q_k(t):=z_{k+1}(t)/z_k(t)$ for $k=0,1,\ldots,N-1$, we find that $|q_k-1|\leq 1$. \pause Also defining $\arg:e^{i\theta}\mapsto\theta$ on $[-\pi/3,\pi/3]$ (this is continuous here!) 
+    We define $q_k(t):=z_{k+1}(t)/z_k(t)$ for $k=0,1,\ldots,N-1$ (noting that $|q_k-1|\leq 1$) \pause and $\arg:e^{i\theta}\mapsto\theta$ on $[-\pi/3,\pi/3]$ (this is continuous here!) and lastly, 
     \[
         a_0(t)=0\quad a_{k+1}(t):=a_k(t)+\arg(q_k(t))
     \]

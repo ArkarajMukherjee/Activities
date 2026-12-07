@@ -1,0 +1,364 @@
+\documentclass[
+%aspectratio = 169, 
+%handout
+]
+{beamer}
+%theme
+\usetheme[colortheme = paper, block=fill, progressbar=foot, 
+%background=dark
+]{moloch}
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{caption}[numbered]
+%packages
+\usepackage[utf8]{inputenc}
+\usepackage{mypreamble}
+\usetikzlibrary{arrows.meta, calc}
+%Numbering
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+%starts here
+\title{The van Kampen theorem for groupoids}
+\subtitle{following J.P. May}
+\author{Arkaraj Mukherjee}
+\institute{B.Math year II, Indian Statistical Institute (Bangalore)\\ \url{bmat2511@isibang.ac.in}}
+\date{\today}
+
+\let\oldvarinjlim\varinjlim
+\renewcommand{\varinjlim}{\oldvarinjlim\nolimits}
+
+\let\oldvarprojlim\varprojlim
+\renewcommand{\varprojlim}{\oldvarprojlim\nolimits}
+\newcommand*{\mO}{\mathcal{O}}
+\newcommand*{\Top}{\mathbf{Top}}
+\newcommand*{\hTop}{\mathbf{hTop}}
+\newcommand*{\hTops}{\mathbf{hTop_*}}
+\newcommand*{\Grpd}{\mathbf{Grpd}}
+\newcommand*{\Grp}{\mathbf{Grp}}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}
+    \frametitle{Contents}
+    \tableofcontents
+\end{frame}
+
+% ==========================================
+% SECTION 1: Overview
+% ==========================================
+\section[Overview]{Overview}
+
+\begin{frame}
+    We have talked quite a bit about fundamental groups by now and it is time we delve into some of the machinery required to calculate them. 
+    \pause The usual van kampen theorem presented everywhere is a stetment that goes something like : 
+    \pause If $U$ is a sufficiently well behaved open cover of $X$ closed under finite intersections and all containing $x$ then, 
+    \[
+        \pi(X,x)\cong\varinjlim_{U}\pi(U,x)
+    \]
+    \pause For now you can think of the colimit in question as a "smart-union" that respect things like inclusion and such, allowing us to build $\pi(X,x)$ from the smaller, more \textit{local} parts namely the $\pi(U,x).$ 
+    \pause 
+\end{frame}
+
+\begin{frame}
+    But there is a version with the fundamental groupoid, which is, in some sense the "unbased" fundamental "group" structure on $X$, infact the fundamental groups are exactly of form $\pi(X,x)\cong\hom_{\Pi(X)}(x,x)\equiv\text{end}_{\Pi(X)}(x)$
+    \pause And we have a similar version of the theorem here, which is proven more easily and can be used as a stepping stone to the group version. 
+    \pause It says that 
+    \[
+        \Pi(X)\cong\varinjlim_{U}\Pi(U)
+    \]
+    \pause But it is still unclear what the specifics of this colimit are and what even the $\cong$ means here!
+\end{frame}
+
+% ======================================
+% Cats
+% ======================================
+
+\section[Categorical tools \& terminology]{Categorical tools \& terminology}
+\begin{frame}
+    \begin{definition}[Equivalence of categories]    
+        We call two categories $C,D$ equivalent if there exist functors $F:C\to D$ and $G:D\to C$ such that $FG$ and $GF$ are naturally isomorphic to the identity functors on $D$ and $C$ respectively.
+    \end{definition}
+    \pause
+    Here, $\hTops$ will denote the pointed category of topological spaces under homotopy equivalence. 
+    \pause 
+    $\hTop$ is the unbased version. 
+    \pause
+    \begin{definition}[Groupoids]
+         A groupoid is a category where all morphisms are isomorphisms and the category of groupoids is denoted by $\Grpd$ (with the morphisms being functors between groupoids). 
+    \end{definition}
+    \pause
+    Groups are groupoids with a single object. 
+    \begin{definition}[Fundamental Groupoid]
+        The fundamental groupoid $\Pi(X)$ of a space $X$ is the category with $Ob(\Pi(X))=X$ and $\hom_{\Pi(X)}(x,y)$ being the equivaelnce classes of paths from $x$ to $y$ under homotopy (empty if no such paths exist.)
+    \end{definition}
+\end{frame}
+
+\begin{frame}
+    \begin{definition}[Diagrams]
+        For a small category $D$ and any category $C$, the category of $D$-shaped diagrams in $C$ is the functor category $[D,C]\equiv D[C]$, the morphisms are natural transformations.
+    \end{definition}
+    \pause
+    Let $\Delta:C\to D[C]$ be the functor sending $c\in C$ to the functor $\underline{c}\in D[C]$ which maps objects to $c$ and morphisms $id_c$. 
+    \pause
+    \begin{definition}[Colimit functor]
+        The colimit is a functor $\varinjlim_D:D[C]\to C$ which is adjoint to $\Delta$, i.e. for all $c\in C,F\in D[C]$ we have a natural isomorphism,
+        \[
+            \hom_C(\varinjlim_DF,c)\cong\hom_{D[C]}(F,\underline{c})
+        \]
+    \end{definition}
+    \pause
+    More generally, the colimit is defined as the initial object in the category with objects being pairs $(c,\alpha)$ where $\alpha:F\to\underline{c}$.
+\end{frame}
+\begin{frame}
+    In other words, it is defined by the universal property : Its the unique such pair $(\varinjlim_DF,\gamma)$ such that for all morphisms of diagrams $\eta:F\to\underline{c}$ we can find an unique $\tilde{\eta}:c\to\varinjlim_DF$ such that $\eta=\tilde{\eta}\circ\gamma.$ 
+    \pause
+    Diagrammitically, for all $f\in\hom_D(d,d')$ the following commutes
+    % https://q.uiver.app/#q=WzAsNCxbMCwwLCJGKGQpIl0sWzQsMCwiRihkJykiXSxbMiwxLCJcXHZhcmluamxpbV9ERiJdLFsyLDMsImMiXSxbMCwxXSxbMCwyLCJcXGlvdGFfe0YoZCl9Il0sWzEsMiwiXFxpb3RhX3tGKGQnKX0iLDJdLFswLDMsIlxcZXRhX3tGKGQpfSIsMl0sWzEsMywiXFxldGFfe0YoZCcpfSJdLFsyLDMsIiFcXGV4aXN0c1xcdGlsZGV7XFxldGF9IiwxXV0=
+\[\begin{tikzcd}[ampersand replacement=\&]
+	{F(d)} \&\&\&\& {F(d')} \\
+	\&\& {\varinjlim_DF} \\
+	\\
+	\&\& c
+    \arrow["{F(f)}"{description}, from=1-1, to=1-5]
+	\arrow["{\gamma_{F(d)}}"{description}, from=1-1, to=2-3]
+	\arrow["{\eta_{F(d)}}"{description}', from=1-1, to=4-3]
+	\arrow["{\gamma_{F(d')}}"{description}', from=1-5, to=2-3]
+	\arrow["{\eta_{F(d')}}"{description}, from=1-5, to=4-3]
+	\arrow["{!\exists\tilde{\eta}}"{description}{description}, from=2-3, to=4-3]
+\end{tikzcd}\]
+    \pause
+    Sometimes we skip the diagrams and directly talk about the colimit of a collection of objects in $C$, given some morphisms between them. 
+\end{frame}
+
+\begin{frame}
+    For example, lets consider the case where $D$ is a small subcategory of $\Top$ with the only morphisms being inclusions. 
+    \pause
+    Try your best to describe what colimits over this diagram look like, given that the functors send inclusions to inclusions in some reasonable manner! \\
+    \pause
+    Let the inclusion of $U$ into $V$ be denoted by $i_V^U$, then for $D$-shaped diagrams $F$ we must have these commute when the colimit exists: 
+    \pause
+    % https://q.uiver.app/#q=WzAsNCxbMCwwLCJGKGQpIl0sWzQsMCwiRihkJykiXSxbMiwxLCJcXHZhcmluamxpbV9ERiJdLFsyLDMsImMiXSxbMCwxXSxbMCwyLCJcXGlvdGFfe0YoZCl9Il0sWzEsMiwiXFxpb3RhX3tGKGQnKX0iLDJdLFswLDMsIlxcZXRhX3tGKGQpfSIsMl0sWzEsMywiXFxldGFfe0YoZCcpfSJdLFsyLDMsIiFcXGV4aXN0c1xcdGlsZGV7XFxldGF9IiwxXV0=
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{F(U)} \&\&\&\& {F(V)} \\
+	\&\& {\varinjlim_DF} \\
+	\\
+	\&\& c
+    \arrow["i_{F(V)}^{F(U)}"{description}, from=1-1, to=1-5]
+	\arrow["{\gamma_{F(U)}}"{description}, from=1-1, to=2-3]
+	\arrow["{\eta_{F(U)}}"{description}', from=1-1, to=4-3]
+	\arrow["{\gamma_{F(V)}}"{description}', from=1-5, to=2-3]
+	\arrow["{\eta_{F(V)}}"{description}, from=1-5, to=4-3]
+	\arrow["{!\exists\tilde{\eta}}"{description}{description}, from=2-3, to=4-3]
+\end{tikzcd}\]
+If this commutes then it means that we have $\gamma_{F(V)}|_{F(U)}=\gamma_{F(U)}$ so we can (given some regularity conditions) define a \textit{global} map $\gamma_*:\bigcup_{U\in D}F(U)\to\varinjlim_D F$ such that $\gamma_*|_{F(U)}=\gamma_{F(U)}$.
+\end{frame}
+
+\begin{frame}
+We are, in some sense, packing all the individual structure of the $F(U)$'s into the colimit in a way which allows us to again zoom in and recover said structure. 
+\end{frame}
+
+\section[The Van Kampen Theorem for Groupoids]{The Van Kampen Theorem for Groupoids}
+
+\begin{frame}
+    Now we are ready to prove the van kampen theorem for groupoids!
+    \pause
+    \begin{theorem}[van kampen, May 1999] 
+        For a space $X$ and a cover of path connected open sets $\mO=\{U\}$ closed under (finite) intersection, regard $\mO$ as a the category with objects $\{U\}$ and the morphisms being inclusions. Consider the diagram we get from restricting the functor $\Pi$ to $\mO$, i.e. 
+        \[
+            \Pi|_{\mO}:\mO\to\Grpd
+        \]
+        in groupoids. Then we have that $\Pi(X)$ is the colimit of this diagram so
+        \[
+            \Pi(X)\cong\varinjlim_{U\in\mO}\Pi|_{\mO}(U)
+        \]
+    \end{theorem}
+    \pause
+    \begin{proof}\renewcommand{\qedsymbol}{}
+        We will let the diagram morphism $i:\Pi|_{\mO}\to\underline{\Pi(X)}$ to be inclusions
+        \pause 
+        Suppose for some groupoid $G$ we have a morphism of diagrams $\eta:\Pi|_{\mO}\to\underline{G}$, we want to show that $\exists!\tilde\eta:\Pi(X)\to G$ such that for all $U \subseteq V$ the following diagram commutes:
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFBpKFUpIl0sWzQsMCwiXFxQaShWKSJdLFsyLDEsIlxcUGkoWCkiXSxbMiwzLCJHIl0sWzAsMSwiIiwwLHsic3R5bGUiOnsidGFpbCI6eyJuYW1lIjoiaG9vayIsInNpZGUiOiJ0b3AifX19XSxbMCwyLCJpIiwxXSxbMSwyLCJpIiwxXSxbMCwzLCJcXGV0YSIsMl0sWzEsMywiXFxldGEiXSxbMiwzLCIhXFxleGlzdHNcXHRpbGRle1xcZXRhfSIsMV1d
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{\Pi(U)} \&\&\&\& {\Pi(V)} \\
+	\&\& {\Pi(X)} \\
+	\\
+	\&\& G
+    \arrow["\Pi(i_{U,V})",from=1-1, to=1-5]
+	\arrow["i_U", from=1-1, to=2-3]
+	\arrow["\eta_U"', from=1-1, to=4-3]
+	\arrow["i_V"', from=1-5, to=2-3]
+	\arrow["\eta_V", from=1-5, to=4-3]
+	\arrow["{!\exists\tilde{\eta}}"{description}, from=2-3, to=4-3]
+\end{tikzcd}\]
+    \pause 
+    Hence, $\tilde{\eta}$ has to restrict to $\eta_U$ on $\Pi(U)$. So we need $\tilde{\eta}(x)=\eta_U(x)$ for all $x\in U$, this is also independent of the choice of $U$ as $\mO$ is closed under (finite) intersections. 
+    \pause 
+    We now look at where $\tilde{\eta}$ must send $[f]\in\hom_{\Pi(X)}(x,y)$ to. 
+    \pause 
+    If $f$ is contained fully in $U$ then for the diagram to commute we must have $\tilde{\eta}([f])=\eta_U([f])$ and it is independent of the choice of $U$ due to the closure under finite intersections, it follows from naturality: $\eta_{U\cap V}=\eta_U\circ\Pi(i_{U\cap V,U}).$
+    \pause
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        It might be the case that $f$ is contained in multiple $U$, but in any case as $f(I)$ is compact we can pull back the open cover $\mO$ to one for $I$ using $f$ and by the lebesgue number lemma find $n\in\bN$ such that all $[k/n,(k+1)/n]$ are contained in some $f^{-1}(U_k)$ where $U_k\in\mO$ and let $f_k(s):=f(k/n+s/n)$ on $I$, then $f_k(I) \subseteq U_k$ and we thus have 
+        \pause
+        \[
+            [f]_X=[f_n]_X\circ\cdots\circ[f_1]_X\in\hom_{\Pi(X)}(f(0),f(1))
+        \]
+        Then, by functoriality of $\tilde{\eta}$ we must have
+        \pause
+        \[
+            \tilde{\eta}([f]_X)=\tilde{\eta}([f_n]_X)\circ\cdots\circ\tilde{\eta}([f_1]_X)=\eta_{U_n}([f_n]_{U_n})\circ\cdots\circ\eta_{U_1}([f_1]_{U_1})
+        \]
+        the last equality follows by construction. 
+        \pause 
+        It can also be shown using common refinements and such that the this is independent of the choice of $U_k$ and the subdivisions $\{k/n\}$ of $I$ used here. 
+        \pause 
+        The $\tilde{\eta}$ specified here would clearly work if it were well defined: if we have $h:f\simeq g$ (in $\hom(x,y))$ then we must have $\tilde{\eta}([f])=\tilde{\eta}([g]).$
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        By the Lebesgue number lemma, partition $I \times I$ into subrectangles $R_{i,j} = [s_{i-1}, s_i] \times [t_{j-1}, t_j]$ ($1 \le i \le m$, $1 \le j \le n$) so that $h(R_{i,j}) \subseteq U_{i,j}$ for some $U_{i,j} \in \mathcal{O}$, and $\{s_i\}$ refines the subdivisions used for $f$ and $g$. 
+        \pause
+        Let $\alpha_{i,j}, \beta_{i,j}$ be the restrictions of $h$ to $[s_{i-1}, s_i] \times \{t_j\}$ and $\{s_i\} \times [t_{j-1}, t_j]$. 
+        \pause 
+        On shared edges, naturality on pairwise intersections gives well-defined morphisms $\bar{\alpha}_{i,j} := \eta_U([\alpha_{i,j}]_{U_{i,j}})$ and $\bar{\beta}_{i,j} := \eta_U([\beta_{i,j}]_{U_{i,j}})$ in $G$. 
+        \pause
+        Since $R_{i,j}$ is convex, $h|_{R_{i,j}}$ induces a path homotopy in $U_{i,j}$ between its two boundary paths, so each subrectangle gives a commuting square in $G$:
+        \pause 
+        \[\begin{tikzcd}[ampersand replacement=\&,cramped]
+            {\eta(h(s_{i-1},t_j))} \&\& {\eta(h(s_i,t_j))} \\
+            \\
+            {\eta(h(s_{i-1},t_{j-1}))} \&\& {\eta(h(s_i,t_{j-1}))}
+            \arrow["{\bar{\alpha}_{i,j}}", from=1-1, to=1-3]
+            \arrow["{\bar{\beta}_{i-1,j}}", from=3-1, to=1-1]
+            \arrow["{\bar{\alpha}_{i,j-1}}"', from=3-1, to=3-3]
+            \arrow["{\bar{\beta}_{i,j}}"', from=3-3, to=1-3]
+        \end{tikzcd}\]
+    \end{proof}
+\end{frame}
+\begin{frame}
+    \begin{proof}[Proof (continued.)]
+        Pasting all $m \times n$ commuting squares equates the outer boundary composites in $G$. Because $h(0,t) = x$ and $h(1,t) = y$ are constant, the left and right edges map to $\operatorname{id}_{\eta(x)}$ and $\operatorname{id}_{\eta(y)}$, yielding $\tilde{\eta}([f]_X) = \tilde{\eta}([g]_X)$ as this commutes: 
+        % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXGV0YSh4KSJdLFszLDAsIlxcZXRhKHkpIl0sWzAsMiwiXFxldGEoeCkiXSxbMywyLCJcXGV0YSh5KSJdLFswLDEsIlxcdGlsZGV7XFxldGF9KFtnXSkiXSxbMiwzLCJcXHRpbGRle1xcZXRhfShbZl0pIl0sWzIsMCwiXFx0ZXh0e2lkfV97XFxldGEoeCl9IiwxXSxbMywxLCJcXHRleHR7aWR9X3tcXGV0YSh5KX0iLDFdXQ==
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{\eta(x)} \&\&\& {\eta(y)} \\
+	\\
+	{\eta(x)} \&\&\& {\eta(y)}
+	\arrow["{\tilde{\eta}([g])}", from=1-1, to=1-4]
+	\arrow["{\text{id}_{\eta(x)}}"{description}, from=3-1, to=1-1]
+	\arrow["{\tilde{\eta}([f])}", from=3-1, to=3-4]
+	\arrow["{\text{id}_{\eta(y)}}"{description}, from=3-4, to=1-4]
+\end{tikzcd}\]
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \[
+        \begin{gathered}
+            \begin{tikzcd}[ampersand replacement=\&,column sep=large,row sep=small,cells={font=\scriptsize}]
+                {(0,1)} \& {(s_2,1)} \& {(s_3,1)} \& {(1,1)} \\
+                {(0,t_3)} \& {(s_2,t_3)} \& {(s_3,t_3)} \& {(1,t_3)} \\
+                {(0,t_2)} \& {(s_2,t_2)} \& {(s_3,t_2)} \& {(1,t_2)} \\
+                {(0,0)} \& {(s_2,0)} \& {(s_3,0)} \& {(1,0)}
+                \arrow[from=1-1, to=1-2]
+                \arrow["{h(s,1)=g(s)}"{description}, curve={height=-14pt}, from=1-1, to=1-4]
+                \arrow[phantom, "{R_{1,3}}"{description}, from=1-1, to=2-2]
+                \arrow[from=1-2, to=1-3]
+                \arrow[phantom, "{R_{2,3}}"{description}, from=1-2, to=2-3]
+                \arrow[from=1-3, to=1-4]
+                \arrow[phantom, "{R_{3,3}}"{description}, from=1-3, to=2-4]
+                \arrow[from=2-1, to=1-1]
+                \arrow[from=2-1, to=2-2]
+                \arrow[phantom, "{R_{1,2}}"{description}, from=2-1, to=3-2]
+                \arrow[from=2-2, to=1-2]
+                \arrow[from=2-2, to=2-3]
+                \arrow[phantom, "{R_{2,2}}"{description}, from=2-2, to=3-3]
+                \arrow[from=2-3, to=1-3]
+                \arrow[from=2-3, to=2-4]
+                \arrow[phantom, "{R_{3,2}}"{description}, from=2-3, to=3-4]
+                \arrow[from=2-4, to=1-4]
+                \arrow[from=3-1, to=2-1]
+                \arrow[from=3-1, to=3-2]
+                \arrow[phantom, "{R_{1,1}}"{description}, from=3-1, to=4-2]
+                \arrow[from=3-2, to=2-2]
+                \arrow[from=3-2, to=3-3]
+                \arrow[phantom, "{R_{2,1}}"{description}, from=3-2, to=4-3]
+                \arrow[from=3-3, to=2-3]
+                \arrow[from=3-3, to=3-4]
+                \arrow[phantom, "{R_{3,1}}"{description}, from=3-3, to=4-4]
+                \arrow[from=3-4, to=2-4]
+                \arrow["{h(0,t)=x}", curve={height=-20pt}, from=4-1, to=1-1]
+                \arrow[from=4-1, to=3-1]
+                \arrow[from=4-1, to=4-2]
+                \arrow["{h(s,0)=f(s)}"{description}, curve={height=14pt}, from=4-1, to=4-4]
+                \arrow[from=4-2, to=3-2]
+                \arrow[from=4-2, to=4-3]
+                \arrow[from=4-3, to=3-3]
+                \arrow[from=4-3, to=4-4]
+                \arrow["{h(1,t)=y}"', curve={height=20pt}, from=4-4, to=1-4]
+                \arrow[from=4-4, to=3-4]
+            \end{tikzcd} \\[2pt]
+            \downarrow\rlap{$\scriptstyle\;\eta \circ h$} \\[2pt]
+            \begin{tikzcd}[ampersand replacement=\&,column sep=large,row sep=small,cells={font=\scriptsize}]
+                {\eta(x)} \& {\eta(h(s_2,1))} \& {\eta(h(s_3,1))} \& {\eta(y)} \\
+                {\eta(x)} \& {\eta(h(s_2,t_3))} \& {\eta(h(s_3,t_3))} \& {\eta(y)} \\
+                {\eta(x)} \& {\eta(h(s_2,t_2))} \& {\eta(h(s_3,t_2))} \& {\eta(y)} \\
+                {\eta(x)} \& {\eta(h(s_2,0))} \& {\eta(h(s_3,0))} \& {\eta(y)}
+                \arrow[from=1-1, to=1-2]
+                \arrow["{\tilde{\eta}([g]_X)}"{description}, curve={height=-14pt}, from=1-1, to=1-4]
+                \arrow[phantom, "\circlearrowright"{description}, from=1-1, to=2-2]
+                \arrow[from=1-2, to=1-3]
+                \arrow[phantom, "\circlearrowright"{description}, from=1-2, to=2-3]
+                \arrow[from=1-3, to=1-4]
+                \arrow[phantom, "\circlearrowright"{description}, from=1-3, to=2-4]
+                \arrow[from=2-1, to=1-1]
+                \arrow[from=2-1, to=2-2]
+                \arrow[phantom, "\circlearrowright"{description}, from=2-1, to=3-2]
+                \arrow[from=2-2, to=1-2]
+                \arrow[from=2-2, to=2-3]
+                \arrow[phantom, "\circlearrowright"{description}, from=2-2, to=3-3]
+                \arrow[from=2-3, to=1-3]
+                \arrow[from=2-3, to=2-4]
+                \arrow[phantom, "\circlearrowright"{description}, from=2-3, to=3-4]
+                \arrow[from=2-4, to=1-4]
+                \arrow[from=3-1, to=2-1]
+                \arrow[from=3-1, to=3-2]
+                \arrow[phantom, "\circlearrowright"{description}, from=3-1, to=4-2]
+                \arrow[from=3-2, to=2-2]
+                \arrow[from=3-2, to=3-3]
+                \arrow[phantom, "\circlearrowright"{description}, from=3-2, to=4-3]
+                \arrow[from=3-3, to=2-3]
+                \arrow[from=3-3, to=3-4]
+                \arrow[phantom, "\circlearrowright"{description}, from=3-3, to=4-4]
+                \arrow[from=3-4, to=2-4]
+                \arrow["{\operatorname{id}_{\eta(x)}}", curve={height=-20pt}, from=4-1, to=1-1]
+                \arrow[from=4-1, to=3-1]
+                \arrow[from=4-1, to=4-2]
+                \arrow["{\tilde{\eta}([f]_X)}"{description}, curve={height=14pt}, from=4-1, to=4-4]
+                \arrow[from=4-2, to=3-2]
+                \arrow[from=4-2, to=4-3]
+                \arrow[from=4-3, to=3-3]
+                \arrow[from=4-3, to=4-4]
+                \arrow["{\operatorname{id}_{\eta(y)}}"', curve={height=20pt}, from=4-4, to=1-4]
+                \arrow[from=4-4, to=3-4]
+            \end{tikzcd}
+        \end{gathered}
+        \]
+\end{frame}
+
+
+\end{document}

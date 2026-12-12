@@ -1,0 +1,573 @@
+\documentclass[
+%aspectratio = 169, 
+handout
+]
+{beamer}
+%theme
+\usetheme[colortheme = paper,
+progressbar=foot, 
+colortheme variant=dark
+]{moloch}
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{caption}[numbered]
+%packages
+\usepackage[utf8]{inputenc}
+\usepackage{mypreamble}
+\usebeamercolor{normal text}
+\tikzcdset{background color=normal text.bg}
+\usetikzlibrary{arrows.meta, calc}
+%Numbering
+\numberwithin{theorem}{section} 
+\theoremstyle{definition}
+\newtheorem{remark}{Remark}
+%starts here
+\title{The van kampen theorem for groupoids}
+\subtitle{following J.P. May}
+\author{Arkaraj Mukherjee}
+\institute{B.Math year II, Indian Statistical Institute (Bangalore)\\ \url{bmat2511@isibang.ac.in}}
+\date{\today}
+
+\let\oldvarinjlim\varinjlim
+\renewcommand{\varinjlim}{\oldvarinjlim\nolimits}
+
+\let\oldvarprojlim\varprojlim
+\renewcommand{\varprojlim}{\oldvarprojlim\nolimits}
+\newcommand*{\mO}{\mathcal{O}}
+\newcommand*{\mF}{\mathcal{F}}
+\newcommand*{\Top}{\mathbf{Top}}
+\newcommand*{\hTop}{\mathbf{hTop}}
+\newcommand*{\hTops}{\mathbf{hTop_*}}
+\newcommand*{\Grpd}{\mathbf{Grpd}}
+\newcommand*{\Grp}{\mathbf{Grp}}
+\newcommand*{\teta}{\tilde{\eta}}
+
+\begin{document}
+
+\begin{frame}
+    \maketitle
+\end{frame}
+
+\begin{frame}
+    \frametitle{Contents}
+    \tableofcontents
+\end{frame}
+
+% ==========================================
+% SECTION 1: Overview
+% ==========================================
+\section[Overview]{Overview}
+
+\begin{frame}
+    We have talked quite a bit about fundamental groups by now and it is time we delve into some of the machinery required to calculate them. 
+    \pause If $U$ is a sufficiently well behaved open cover of $X$ closed under finite intersections and all containing $x$ then, 
+    \[
+        \pi(X,x)\cong\textit{something}_{\text{over }U}\pi(U,x)
+    \]
+    \pause
+    \[
+        \pi(S^1)=\bZ,\quad\pi(S^1\vee S^1)=\bZ\ast\bZ
+    \]
+\end{frame}
+
+\begin{frame}
+    Version with the fundamental groupoid $\Pi(X)$ exists!
+    \pause 
+    \begin{enumerate}[label=\arabic*.]
+        \item "unbased" fundamental "group" structure on $X$
+        \pause
+        \item $\pi(X,x)\cong\hom_{\Pi(X)}(x,x)\equiv\text{End}_{\Pi(X)}(x)$
+    \end{enumerate}
+    \pause
+    \vspace{20pt}
+    \[
+        \Pi(X)\cong\text{same thing as before}_{\text{over }U}\Pi(U)
+    \]
+    \vspace{10pt}
+    \pause
+    \[
+        \Pi(I)= \begin{cases}
+            Ob(\Pi(I))=I\\
+            \forall x,y\in Ob(\Pi(I))\longrightarrow\hom(x,y)=\{[\alpha_{x,y}]\}
+        \end{cases}       
+    \]
+\end{frame}
+
+% ======================================
+% Cats
+% ======================================
+
+\section[Categorical tools \& terminology]{Categorical tools \& terminology}
+\begin{frame}
+    \begin{definition}[Equivalence of categories]    
+        Categories $C,D$ are equivalent if there exist functors $F:C\to D$ and $G:D\to C$ such that $FG$ and $GF$ are naturally isomorphic to the identity functors on $D$ and $C$ respectively.
+    \end{definition}
+    \pause
+    \begin{definition}[Groupoids]
+         A groupoid is a category where all morphisms are isomorphisms and the category of groupoids is denoted by $\Grpd$ (with the morphisms being functors between groupoids). 
+    \end{definition}
+    \pause
+    Groups are groupoids with a single object. 
+    \begin{definition}[Fundamental Groupoid]
+        The fundamental groupoid $\Pi(X)$ of a space $X$ is the category with $Ob(\Pi(X))=X$ and $\hom_{\Pi(X)}(x,y)$ being the equivaelnce classes of paths from $x$ to $y$ under homotopy (empty if no such paths exist.)
+    \end{definition}
+\end{frame}
+
+\begin{frame}
+    \begin{definition}[Diagrams]
+        For a small category $D$ and any category $C$, the category of $D$-shaped diagrams in $C$ is the functor category $[D,C]\equiv D[C]$, the morphisms are natural transformations.
+    \end{definition}
+    \pause
+    Let $\Delta:C\to D[C]$ be the functor sending $c\in C$ to the functor $\underline{c}\in D[C]$ which maps objects to $c$ and morphisms $id_c$. 
+    \pause
+    The colimit is defined by the universal property : Its the unique such pair $(\varinjlim_DF,\gamma)$ such that for all morphisms of diagrams $\eta:F\to\underline{c}$ we can find an unique $\tilde{\eta}:\varinjlim_DF\to c$ such that $\eta=\tilde{\eta}\circ\gamma.$ 
+    \pause
+    Diagrammitically, for all $f\in\hom_D(d,d')$ the following commutes
+    % https://q.uiver.app/#q=WzAsNCxbMCwwLCJGKGQpIl0sWzQsMCwiRihkJykiXSxbMiwxLCJcXHZhcmluamxpbV9ERiJdLFsyLDMsImMiXSxbMCwxXSxbMCwyLCJcXGlvdGFfe0YoZCl9Il0sWzEsMiwiXFxpb3RhX3tGKGQnKX0iLDJdLFswLDMsIlxcZXRhX3tGKGQpfSIsMl0sWzEsMywiXFxldGFfe0YoZCcpfSJdLFsyLDMsIiFcXGV4aXN0c1xcdGlsZGV7XFxldGF9IiwxXV0=
+\[\begin{tikzcd}[ampersand replacement=\&]
+	{F(d)} \&\&\&\& {F(d')} \\
+	\&\& {\varinjlim_DF} \\
+	\\
+	\&\& c
+    \arrow["{F(f)}"{description}, from=1-1, to=1-5]
+	\arrow["{\gamma_{F(d)}}"{description}, from=1-1, to=2-3]
+	\arrow["{\eta_{F(d)}}"{description}', from=1-1, to=4-3]
+	\arrow["{\gamma_{F(d')}}"{description}', from=1-5, to=2-3]
+	\arrow["{\eta_{F(d')}}"{description}, from=1-5, to=4-3]
+	\arrow["{!\exists\tilde{\eta}}"{description}{description}, from=2-3, to=4-3]
+\end{tikzcd}\]
+    \pause
+    Sometimes we skip the diagrams and directly talk about the colimit of a collection of objects in $C$, given some morphisms between them. 
+\end{frame}
+
+\section[The van kampen Theorem for Groupoids]{The van kampen Theorem for Groupoids}
+
+\begin{frame}
+    Now we are ready to prove the van kampen theorem for groupoids!
+    \pause
+    \begin{theorem}[van kampen, May 1999] 
+        For a space $X$ and a cover of open sets $\mO=\{U\}$ closed under (finite) intersection, regard $\mO$ as a the category with objects $\{U\}$ and the morphisms being inclusions. Consider the diagram we get from restricting the functor $\Pi$ to $\mO$, i.e. 
+        \[
+            \Pi|_{\mO}:\mO\to\Grpd
+        \]
+        in groupoids. Then we have that $\Pi(X)$ is the colimit of this diagram:
+        \[
+            \Pi(X)\cong\varinjlim_{U\in\mO}\Pi(U)
+        \]
+    \end{theorem}
+    \pause
+    
+    \begin{proof}\renewcommand{\qedsymbol}{}
+        \pause
+        Let the diagram morphism $i:\Pi|_{\mO}\to\underline{\Pi(X)}$ to be inclusions
+        \pause 
+        Say, for some groupoid $G$ we have a morphism of diagrams $\eta:\Pi|_{\mO}\to\underline{G}$, we want to show that $\exists!\tilde\eta:\Pi(X)\to G$ such that for all $U \subseteq V$ the following diagram commutes:
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXFBpKFUpIl0sWzQsMCwiXFxQaShWKSJdLFsyLDEsIlxcUGkoWCkiXSxbMiwzLCJHIl0sWzAsMSwiIiwwLHsic3R5bGUiOnsidGFpbCI6eyJuYW1lIjoiaG9vayIsInNpZGUiOiJ0b3AifX19XSxbMCwyLCJpIiwxXSxbMSwyLCJpIiwxXSxbMCwzLCJcXGV0YSIsMl0sWzEsMywiXFxldGEiXSxbMiwzLCIhXFxleGlzdHNcXHRpbGRle1xcZXRhfSIsMV1d
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{\Pi(U)} \&\&\&\& {\Pi(V)} \\
+	\&\& {\Pi(X)} \\
+	\\
+	\&\& G
+    \arrow["\Pi(i_{U,V})",from=1-1, to=1-5]
+	\arrow["i_U", from=1-1, to=2-3]
+	\arrow["\eta_U"', from=1-1, to=4-3]
+	\arrow["i_V"', from=1-5, to=2-3]
+	\arrow["\eta_V", from=1-5, to=4-3]
+	\arrow["{!\exists\tilde{\eta}}"{description}, from=2-3, to=4-3]
+\end{tikzcd}\]
+    \pause 
+    $\tilde{\eta}$ has to restrict to $\eta_U$ on $\Pi(U)$. We need $\tilde{\eta}(x)=\eta_U(x)$ for all $x\in U.$
+    \pause 
+    Where $\tilde{\eta}$ must send $[f]\in\hom_{\Pi(X)}(x,y)$ to?
+    \pause 
+    If $f(I) \subseteq U$, we must have $\tilde{\eta}([f])=\eta_U([f])$ 
+    \pause
+    \\
+    It follows from naturality: 
+    \[
+        \eta_{U\cap V}=\eta_U\circ\Pi(i_{U\cap V,U})
+    \]
+    $i_{E,F}:=\text{inclusion from }E\text{ to }F.$
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        What if $f$ is contained in multiple $U$? 
+        \pause
+        \begin{itemize}
+            \item[1.] Pull back the open cover $\mO$ to one for $I$ through $f$
+                \pause
+            \item[2.] Use lebesgue number lemma $\longrightarrow$ find $n\in\bN$ such that all $[(k-1)/n,k/n]$ are contained in some $f^{-1}(U_k)$ where $U_k\in\mO$.
+                \pause
+            \item[3.] $f_k(s):=f((k-1)/n+s/n)$ on $I$, then $f_k(I) \subseteq U_k$.  
+        \end{itemize}
+        \pause
+        \vspace{10pt}
+        
+        \[
+            [f]_X=[f_n]_X\circ\cdots\circ[f_1]_X\in\hom_{\Pi(X)}(f(0),f(1))
+        \]
+        \pause
+        By functoriality of $\tilde{\eta}$ we must have
+        \pause
+        \[
+            \tilde{\eta}([f]_X)=\tilde{\eta}([f_n]_X)\circ\cdots\circ\tilde{\eta}([f_1]_X)=\eta_{U_n}([f_n]_{U_n})\circ\cdots\circ\eta_{U_1}([f_1]_{U_1})
+        \]
+        \pause
+        last equality follows from naturality as before.
+    \end{proof}
+\end{frame}
+
+\begin{frame}[plain]
+    \begin{center}
+        \includegraphics[width=\textwidth,height=0.84\textheight,keepaspectratio]{path_subdivision.png}
+    \end{center}
+    \begin{center}
+        {\scriptsize\color{gray} Code by Claude, sponsored by \textit{A Certain German Man}}
+    \end{center}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        \begin{itemize}
+            \item[1.] Partition $I \times I$ into subrectangles $R_{i,j} = [s_{i-1}, s_i] \times [t_{j-1}, t_j]$ ($1 \le i \le m$, $1 \le j \le n$) so that $h(R_{i,j}) \subseteq U_{i,j}$ for some $U_{i,j} \in \mathcal{O}$, and $\{s_i\}$ refines the subdivisions* used for $f$ and $g$. 
+            \pause
+            \item[2.] Let $\alpha_{i,j}, \beta_{i,j}$ be the restrictions of $h$ to $[s_{i-1}, s_i] \times \{t_j\}$ and $\{s_i\} \times [t_{j-1}, t_j]$. 
+         \end{itemize}
+        \pause 
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \[
+    \begin{gathered}
+        \begin{tikzcd}[ampersand replacement=\&,column sep=3.4em,row sep=2.2em,cells={font=\scriptsize}]
+            {(0,1)} \& {(s_1,1)} \& {(1,1)} \\
+            {(0,t_1)} \& {(s_1,t_1)} \& {(1,t_1)} \\
+            {(0,0)} \& {(s_1,0)} \& {(1,0)}
+            \arrow["{\alpha_{1,2}}", from=1-1, to=1-2]
+            \arrow["{\alpha_{2,2}}", from=1-2, to=1-3]
+            \arrow["{\beta_{0,2}}", from=2-1, to=1-1]
+            \arrow["{\alpha_{1,1}}"{pos=0.45}, from=2-1, to=2-2]
+            \arrow["{\beta_{1,2}}"{pos=0.45}, from=2-2, to=1-2]
+            \arrow["{\alpha_{2,1}}"{pos=0.45}, from=2-2, to=2-3]
+            \arrow["{\beta_{2,2}}"', from=2-3, to=1-3]
+            \arrow["{\beta_{0,1}}", from=3-1, to=2-1]
+            \arrow["{\alpha_{1,0}}"', from=3-1, to=3-2]
+            \arrow["{\beta_{1,1}}"{pos=0.45}, from=3-2, to=2-2]
+            \arrow["{\alpha_{2,0}}"', from=3-2, to=3-3]
+            \arrow["{\beta_{2,1}}"', from=3-3, to=2-3]
+            \arrow[phantom, "R_{1,2}", from=2-1, to=1-2]
+            \arrow[phantom, "R_{2,2}", from=2-2, to=1-3]
+            \arrow[phantom, "R_{1,1}", from=3-1, to=2-2]
+            \arrow[phantom, "R_{2,1}", from=3-2, to=2-3]
+        \end{tikzcd} \\[4pt]
+        \downarrow\rlap{$\scriptstyle\;\text{apply }\eta_{U_{i,j}}\text{ on each }R_{i,j}$} \\[4pt]
+        \begin{tikzcd}[ampersand replacement=\&,column sep=3.4em,row sep=2.2em,cells={font=\scriptsize}]
+            {\eta(x)} \& {\eta(h(s_1,1))} \& {\eta(y)} \\
+            {\eta(x)} \& {\eta(h(s_1,t_1))} \& {\eta(y)} \\
+            {\eta(x)} \& {\eta(h(s_1,0))} \& {\eta(y)}
+            \arrow["{\bar{\alpha}_{1,2}}", from=1-1, to=1-2]
+            \arrow["{\bar{\alpha}_{2,2}}", from=1-2, to=1-3]
+            \arrow["{\operatorname{id}_{\eta(x)}}", from=2-1, to=1-1]
+            \arrow["{\bar{\alpha}_{1,1}}"{pos=0.45}, from=2-1, to=2-2]
+            \arrow["{\bar{\beta}_{1,2}}"{pos=0.45}, from=2-2, to=1-2]
+            \arrow["{\bar{\alpha}_{2,1}}"{pos=0.45}, from=2-2, to=2-3]
+            \arrow["{\operatorname{id}_{\eta(y)}}"', from=2-3, to=1-3]
+            \arrow["{\operatorname{id}_{\eta(x)}}", from=3-1, to=2-1]
+            \arrow["{\bar{\alpha}_{1,0}}"', from=3-1, to=3-2]
+            \arrow["{\bar{\beta}_{1,1}}"{pos=0.45}, from=3-2, to=2-2]
+            \arrow["{\bar{\alpha}_{2,0}}"', from=3-2, to=3-3]
+            \arrow["{\operatorname{id}_{\eta(y)}}"', from=3-3, to=2-3]
+            \arrow[phantom, "\circlearrowright", from=2-1, to=1-2]
+            \arrow[phantom, "\circlearrowright", from=2-2, to=1-3]
+            \arrow[phantom, "\circlearrowright", from=3-1, to=2-2]
+            \arrow[phantom, "\circlearrowright", from=3-2, to=2-3]
+        \end{tikzcd}
+    \end{gathered}
+    \]
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        On shared edges, naturality on pairwise intersections gives well-defined morphisms 
+        \[
+            \bar{\alpha}_{i,j} := \eta_{U_{i,j}}([\alpha_{i,j}]_{U_{i,j}}),\quad\bar{\beta}_{i,j} := \eta_{U_{i,j}}([\beta_{i,j}]_{U_{i,j}})
+        \]
+        in $G.$
+        \\
+        \pause
+        $R_{i,j}$ is convex so $h|_{R_{i,j}}$ induces a path homotopy in $U_{i,j}$ between its two boundary paths, so each subrectangle gives a commuting square in $G$:
+        \pause 
+        \[\begin{tikzcd}[ampersand replacement=\&,cramped]
+            {\eta(h(s_{i-1},t_j))} \&\& {\eta(h(s_i,t_j))} \\
+            \\
+            {\eta(h(s_{i-1},t_{j-1}))} \&\& {\eta(h(s_i,t_{j-1}))}
+            \arrow["{\bar{\alpha}_{i,j}}", from=1-1, to=1-3]
+            \arrow["{\bar{\beta}_{i-1,j}}", from=3-1, to=1-1]
+            \arrow["{\bar{\alpha}_{i,j-1}}"', from=3-1, to=3-3]
+            \arrow["{\bar{\beta}_{i,j}}"', from=3-3, to=1-3]
+        \end{tikzcd}\]
+    \end{proof}
+\end{frame}
+\begin{frame}
+    \begin{proof}[Proof (continued.)]
+        Pasting all $m \times n$ commuting squares equates the outer boundary composites in $G$. 
+        \pause
+        $h(0,t) = x$ and $h(1,t) = y$ are constant, the left and right edges map to $\operatorname{id}_{\eta(x)}$ and $\operatorname{id}_{\eta(y)}$,
+        % https://q.uiver.app/#q=WzAsNCxbMCwwLCJcXGV0YSh4KSJdLFszLDAsIlxcZXRhKHkpIl0sWzAsMiwiXFxldGEoeCkiXSxbMywyLCJcXGV0YSh5KSJdLFswLDEsIlxcdGlsZGV7XFxldGF9KFtnXSkiXSxbMiwzLCJcXHRpbGRle1xcZXRhfShbZl0pIl0sWzIsMCwiXFx0ZXh0e2lkfV97XFxldGEoeCl9IiwxXSxbMywxLCJcXHRleHR7aWR9X3tcXGV0YSh5KX0iLDFdXQ==
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{\eta(x)} \&\&\& {\eta(y)} \\
+	\\
+	{\eta(x)} \&\&\& {\eta(y)}
+	\arrow["{\tilde{\eta}([g])}", from=1-1, to=1-4]
+	\arrow["{\text{id}_{\eta(x)}}"{description}, from=3-1, to=1-1]
+	\arrow["{\tilde{\eta}([f])}", from=3-1, to=3-4]
+	\arrow["{\text{id}_{\eta(y)}}"{description}, from=3-4, to=1-4]
+\end{tikzcd}\]
+    \pause
+     so $\tilde{\eta}([f]_X) = \tilde{\eta}([g]_X)$ as this commutes. 
+    \end{proof}
+\end{frame}
+
+\section[The van kampen theorem for groups]{The van kampen theorem for groups}
+
+\begin{frame}
+    \begin{theorem}
+        If $X$ is a path connected space with $x\in X$ and $\mO$ an open cover with path connected sets closed under (finite) intersection such that $x\in U$ for all $U\in\mO$. Treating $\mO$ as a category as before we have a $\Grp$ valued functor 
+        \[
+            \pi(\_,x)|_{\mO}:\mO\to\Grp
+        \]
+        and we have that $pi(X,x)$ is the colimit of this diagram. In symbols,
+        \[
+            \pi(X,x)\cong\varinjlim_{U\in\mO}\pi(U,x)
+        \]
+    \end{theorem}
+    \pause
+    \begin{proof}[Proof (Finite $\mO$)]
+        \renewcommand{\qedsymbol}{}
+        For $\eta:\pi|_{\mO}\to\underline{G}$ we must find $\teta:\pi(X,x)\to G$ which restricts to $\eta_U$ on $\pi(U,x).$ 
+        \pause
+        Let, $J:\pi(X,x)\hookrightarrow \Pi(X)$ be the inclusion.
+        \pause 
+        We will show this to be an equivalence. 
+    \end{proof}
+\end{frame}
+\begin{frame}
+    \begin{proof}[Proof (continued.)]\renewcommand{\qedsymbol}{}
+        Construct $F:\Pi(X)\to\pi(X,x)$ as follows: 
+        \begin{itemize}
+            \item[1.] Send every object to $x.$ 
+            \pause
+            \item[2.] Choose some $[\alpha_y]\in\hom(x,y)\,,\forall y\in X$ but $[c_x]$ when $y=x$.
+            \pause
+            \item[3.] For $[\gamma]\in\hom(y,z)$ let,
+            \[
+                F([\gamma])=[\alpha_z]^{-1}\circ[\gamma]\circ[\alpha_y]
+            \]
+        \end{itemize}
+        \pause
+        $F\circ J=\text{Id}_{\Pi(X,x)}$ and $J\circ F$ is naturally isomorphic to $\text{Id}_{\Pi(X)}.$
+        \pause
+        For $y\in U\in\mO$ choose $\alpha_y$ completely inside all $U$ containing $y$. 
+        \pause
+        Define an inverse equivalence $F_U:\Pi(U)\to\pi(U,x)$ for inclusions $J_U:\pi(U,x)\to\Pi(U).$ 
+        \pause
+        \[
+            \{\eta_U\circ F_U\}_{U\in\mO}:\Pi\longrightarrow\underline{G}
+        \]
+        \pause
+        Thus $\exists!\,\zeta:\Pi(X)\to G$ which restricts to $\eta_U\circ F_U$ on each $U$ in $\mO.$ 
+        \pause 
+        We will prove that $\teta=\zeta\circ J$. 
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (Continued.)]\renewcommand{\qedsymbol}{}
+        \pause
+         % https://q.uiver.app/#q=WzAsNSxbMCwwLCJcXHBpKFgseCkiXSxbNCwwLCJcXFBpKFgpIl0sWzIsMiwiRyJdLFs0LDQsIlxcUGkoVSkiXSxbMCw0LCJcXHBpKFUseCkiXSxbMCwxLCJKIl0sWzEsMiwiXFx6ZXRhIl0sWzMsMiwiXFxldGFfVVxcY2lyYyBGX1UiLDFdLFs0LDMsIkpfVSJdLFszLDQsIkZfVSIsMCx7Im9mZnNldCI6LTN9XSxbNCwyLCJcXGV0YV9VIiwyXSxbNCwwLCJpX1UiLDJdLFszLDEsIklfVSIsMl0sWzEsMCwiRiIsMCx7Im9mZnNldCI6LTN9XV0=
+\[\begin{tikzcd}[ampersand replacement=\&,cramped]
+	{\pi(X,x)} \&\&\&\& {\Pi(X)} \\
+	\\
+	\&\& G \\
+	\\
+	{\pi(U,x)} \&\&\&\& {\Pi(U)}
+	\arrow["J", from=1-1, to=1-5]
+    \arrow["{\tilde{\eta}}", dashed, from=1-1, to=3-3]
+	\arrow["F", shift left=3, from=1-5, to=1-1]
+	\arrow["\zeta", from=1-5, to=3-3]
+	\arrow["{i_U}"', from=5-1, to=1-1]
+	\arrow["{\eta_U}"', from=5-1, to=3-3]
+	\arrow["{J_U}", from=5-1, to=5-5]
+	\arrow["{I_U}"', from=5-5, to=1-5]
+	\arrow["{\eta_U\circ F_U}"{description}, from=5-5, to=3-3]
+	\arrow["{F_U}", shift left=3, from=5-5, to=5-1]
+\end{tikzcd}\]
+    \pause
+    \begin{itemize}
+        \item[1.] The bottom triangle commutes: $F_U\circ J_U=\text{Id}_{\Pi(U,x)}$.
+        \item[2.] The outer square commutes: $J\circ i_U=I_U\circ J_U$.
+        \item[3.] The right triangle commutes by colimit stuff.
+        \item[4.] Another outer square commutes: $F \circ I_U = i_U \circ F_U.$
+    \end{itemize}
+    \end{proof}
+    
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (continued.)]
+        \[
+            (\teta\circ )\circ I_U = \teta\circ(F\circ I_U)=\teta\circ(i_U\circ F_U)=(\eta\circ i_U)\circ F_U=\eta_U\circ F_U
+        \]
+        \pause
+        $\zeta$ is unique so $\zeta=\teta\circ F$ and $\teta=\zeta\circ J.$
+        \pause
+        We have both existence and uniqueness of $\teta$ now so by the universal property we must have 
+        \[
+            \pi(X,x)\cong\varinjlim_{U\in\mO}\pi(U,x)  
+        \]
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{proof}[Proof (General case.)]\renewcommand{\qedsymbol}{}
+        Let $\mF$ is set of finite subsets of $\mO$ closed under finite intersection and $U_{F}=\cup F$ for $F\in\mF.$ 
+        \pause
+        Then, 
+        \[
+            \pi(U_F,x)\cong\varinjlim_{U\in F}\pi(U,x)
+        \]
+        \pause
+        Treat $\mF$ as category with a morphism $E\to F$ iff $U_E \subseteq U_F$, we claim that
+        \[
+            \pi(X,x)\cong\varinjlim_{F\in\mF}\pi(U_F,x)
+        \]
+        \pause
+        Say morphisms $\eta_E:\pi(U_E,x)\to G$ represent morphism of diagrams here.
+        \pause
+        Find some (unique) $\teta:\pi(X,x)\to G$ which restricts to $\eta_E$ on $\pi(U_E,x).$ 
+        \pause 
+        \\
+        If $f(I) \subseteq U_E$ then $\teta([f]_X)=\eta_E([f]_{U_E})$. 
+        \pause 
+        We can find $E$ such that $h(I\times I) \subseteq U_E$.
+    \end{proof}
+    
+\end{frame}
+\begin{frame}
+    \begin{proof}[Proof (continued.)]
+        Now we claim that 
+        \[
+            \varinjlim_{F\in\mF}\pi(U_F,x)\cong\varinjlim_{U\in\mO}\pi(U,x)
+        \]
+        \pause
+        \[
+            \varinjlim_{F\in\mF}\pi(U_F,x)\cong\varinjlim_{F\in\mF}\varinjlim_{U\in F}\pi(U,x)\cong\varinjlim_{(U,F)\in(\mO,\mF)}\pi(U,x)
+        \]
+        \pause 
+        third colimit is over the category with objects $(U,F)$ where $U\in F$, with a morphism $(U,E)\to(V,F)$ iff $U \subseteq V$ and $U_E \subseteq U_F.$ 
+        \pause
+        \[
+            \varinjlim_{(U,F)\in(\mO,\mF)}\pi(U,x)\cong\varinjlim_{U\in\mO}\pi(U,x)
+        \]
+        as the only difference between these two is that the morphisms $\pi(U,x)\to\pi(V,x)$ occur many times on the right. 
+    \end{proof}
+\end{frame}
+
+\section[Applications]{Applications}
+
+\begin{frame}
+    \begin{theorem}
+        If $\{(X_\alpha,x_\alpha)\}$ are based path-connected spaces and each $x_\alpha$ has an open neighborhood $V_\alpha$ that deformation retracts onto $\{x_\alpha\}$, then
+        \[
+            \pi_1(X,x)\cong\coprod_{\alpha}\pi_1(X_\alpha,x_\alpha)\text{ where } X := \bigvee_\alpha X_\alpha.
+        \]
+    \end{theorem}
+    \pause
+    \begin{proof}
+        \[
+            U_\alpha := X_\alpha \vee \bigvee_{\beta\neq\alpha} V_\beta\text{ and }V := \bigvee_\gamma V_\gamma
+        \]
+        $\mO := \{U_\alpha\} \cup \{V\}$ is an open cover of $X$ closed under finite intersections.
+        \pause
+        $I$ is LCH (so $- \times I$ preserves quotients), the pointed contractions $H_\gamma : V_\gamma \times I \to V_\gamma$ glue at $\{x\}$ to give pointed deformation retractions $V \simeq \{x\}$ and $U_\alpha \simeq X_\alpha$.
+        \pause
+        Thus, $\pi_1(V,x)$ is trivial and $\pi_1(U_\alpha,x) \cong \pi_1(X_\alpha,x)$.
+        \pause 
+        Thus, 
+        \[
+            \pi_1(X,x) \cong \varinjlim_{U\in\mO}\pi_1(U,x) \cong \varinjlim_{\alpha}\pi_1(U_\alpha,x) \cong \coprod_{\alpha}\pi_1(X_\alpha,x). \qedhere
+        \]
+    \end{proof}
+\end{frame}
+
+\begin{frame}
+    \begin{theorem}[A generalisation of groupoid van kampen's]
+        If $\mE=\{E_\alpha\}$ is some cover closed under intersection such that we can find an open cover $\mO=\{U_\alpha\}$ such that,
+        \begin{itemize}
+            \item[1.] $E_\alpha \subseteq U_\alpha$
+            \item[2.] We can apply groupoid van kampen's on $\mO$.
+            \item[3.] For all $\Gamma$, the inclusion
+                \[
+                    \bigcap_{\alpha\in\Gamma}E_\alpha\longrightarrow\bigcap_{\alpha\in\Gamma}U_\alpha
+                \]
+                is a homotopy equivalence.
+        \end{itemize}
+        \pause
+        Then, 
+        \[
+            \Pi(X)\cong\varinjlim_{E\in\mE}\Pi(E)
+        \]
+    \end{theorem}
+\end{frame}
+
+\begin{frame}
+    Thus if $p,q$ are distinct points in $S^1$ then we can apply van kampen's on the cover 
+    \[
+        \{\{p,q\},\{\text{closed arc }p\to q\text{ in CW}\},\{\text{closed arc }p\to q\text{ in CCW}\}\}
+    \]
+    \pause
+    I'll give you enough money for a meal if you manage to prove that $\pi(S^1)=\bZ$ using this!. 
+\end{frame}
+
+
+
+\begin{frame}[plain]
+    \vfill
+    \begin{center}
+        {\Huge\bfseries\color{structure} Questions?}
+    \end{center}
+    \vfill
+\end{frame}
+
+\begin{frame}{References}
+    \begin{thebibliography}{9}
+        \setbeamertemplate{bibliography item}[book]
+        \bibitem{May99}
+        J.~P.~May,
+        \newblock \emph{A Concise Course in Algebraic Topology},
+        \newblock University of Chicago Press, 1999.
+        \newblock (Main text: fundamental groupoid and Seifert--van Kampen theorem.)
+
+        \bibitem{Zakon04}
+        E.~Zakon,
+        \newblock \emph{Mathematical Analysis I},
+        \newblock The Trillia Group, 2004.
+        \newblock (Lebesgue covering number lemma for compact metric spaces.)
+
+        \setbeamertemplate{bibliography item}[article]
+        \bibitem{Whitehead48}
+        J.~H.~C.~Whitehead,
+        \newblock \emph{A note on a theorem due to Borsuk},
+        \newblock Bull. Amer. Math. Soc. \textbf{54} (1948), 1125--1132.
+        \newblock (Preservation of quotient maps under product with locally compact Hausdorff spaces.)
+    \end{thebibliography}
+\end{frame}
+
+\end{document}
